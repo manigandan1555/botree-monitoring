@@ -1,0 +1,125 @@
+# =============================================================================
+# Project-specific — things that should NEVER be committed on this repo
+# =============================================================================
+
+# ---- Secrets ---------------------------------------------------------------
+# Real env files (per-env, per-host). Keep the *.sample templates that live
+# next to them so operators know what to fill in.
+deploy/env/*.env
+!deploy/env/*.env.sample
+*.env
+!*.env.sample
+
+# FCM / Firebase service-account credentials. Never commit.
+firebase*.json
+!firebase*.sample.json
+google-services.json
+
+# Legacy single-shared agent key / per-server bcrypted secrets dumped locally.
+agent_key*
+*.secret
+*.pem
+*.p12
+*.jks
+*.keystore
+
+# Local Spring profile overrides — devs put dev DB passwords here.
+application-local.yml
+application-*-local.yml
+application-local.properties
+application-*-local.properties
+
+# ---- Runtime state (admin) -------------------------------------------------
+# Attachments default to /var/lib/monitoring-admin/attachments in prod, but if
+# someone points app.attachment-dir at the project tree for local dev, don't
+# commit the uploads.
+attachments/
+monitoring-admin/attachments/
+
+# ---- Runtime state (agent) -------------------------------------------------
+# Heap dumps from the OOM-companion systemd unit or manual jmap.
+*.hprof
+heapdump*
+java_pid*.hprof
+
+# JVM crash files.
+hs_err_pid*
+replay_pid*
+
+# =============================================================================
+# Java / Gradle
+# =============================================================================
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+!gradle-wrapper.jar
+
+# Gradle build output
+bin/
+build/
+.gradle/
+.gradletasknamecache
+gradle-app.setting
+out/
+
+# Maven (only if any sub-tooling uses it)
+target/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# =============================================================================
+# IDEs
+# =============================================================================
+
+# IntelliJ
+.idea/
+.idea_modules/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.settings/
+.metadata
+.classpath
+.project
+.loadpath
+.factorypath
+local.properties
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# NetBeans
+nbproject/private/
+nbbuild/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+
+# =============================================================================
+# OS noise
+# =============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# =============================================================================
+# Logs
+# =============================================================================
+*.log
+logs/
+log/
+
+# =============================================================================
+# Postman — local overrides only, keep the committed collections
+# =============================================================================
+docs/postman/*.local.json

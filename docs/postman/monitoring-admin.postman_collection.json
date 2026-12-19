@@ -1,0 +1,447 @@
+{
+  "info": {
+    "name": "Monitoring Admin API (Mobile + Admin)",
+    "description": "Everything the Flutter mobile app and the admin dashboard call. Collection-level Bearer auth uses {{accessToken}} — the Login request's test script populates accessToken, refreshToken, userId automatically. Subsequent requests use {{alertId}}, {{clientId}}, {{projectId}}, etc. — the first-page list requests populate these from the first row of the response so you can run everything in order.",
+    "_postman_id": "11111111-1111-1111-1111-111111111111",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]
+  },
+  "variable": [
+    {"key": "baseUrl",        "value": "http://localhost:8081", "type": "string"},
+    {"key": "username",       "value": "admin",                 "type": "string"},
+    {"key": "password",       "value": "change-me",             "type": "string"},
+    {"key": "accessToken",    "value": "",                      "type": "string"},
+    {"key": "refreshToken",   "value": "",                      "type": "string"},
+    {"key": "fcmToken",       "value": "",                      "type": "string"},
+    {"key": "userId",         "value": "",                      "type": "string"},
+    {"key": "clientId",       "value": "",                      "type": "string"},
+    {"key": "projectId",      "value": "",                      "type": "string"},
+    {"key": "serverId",       "value": "",                      "type": "string"},
+    {"key": "alertId",        "value": "",                      "type": "string"},
+    {"key": "commentId",      "value": "",                      "type": "string"},
+    {"key": "attachmentId",   "value": "",                      "type": "string"},
+    {"key": "snoozeId",       "value": "",                      "type": "string"},
+    {"key": "windowId",       "value": "",                      "type": "string"},
+    {"key": "ruleId",         "value": "",                      "type": "string"},
+    {"key": "channelId",      "value": "",                      "type": "string"},
+    {"key": "subscriptionId", "value": "",                      "type": "string"},
+    {"key": "groupId",        "value": "",                      "type": "string"},
+    {"key": "memberId",       "value": "",                      "type": "string"},
+    {"key": "userGroupId",    "value": "",                      "type": "string"},
+    {"key": "dlqId",          "value": "",                      "type": "string"},
+    {"key": "roleId",         "value": "",                      "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "01 — Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"]},
+            "body": {"mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"}
+          },
+          "event": [{
+            "listen": "test",
+            "script": {"type": "text/javascript", "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('accessToken',  j.accessToken);",
+              "pm.collectionVariables.set('refreshToken', j.refreshToken);",
+              "if (j.user && j.user.id) pm.collectionVariables.set('userId', String(j.user.id));",
+              "pm.test('got accessToken', () => pm.expect(j.accessToken).to.be.a('string'));"
+            ]}
+          }]
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{baseUrl}}/api/v1/auth/refresh", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "refresh"]},
+            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"}
+          },
+          "event": [{
+            "listen": "test",
+            "script": {"type": "text/javascript", "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('accessToken',  j.accessToken);",
+              "pm.collectionVariables.set('refreshToken', j.refreshToken);"
+            ]}
+          }]
+        },
+        {
+          "name": "Logout (optionally deactivate FCM device)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{baseUrl}}/api/v1/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "logout"]},
+            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\",\n  \"fcmToken\": \"{{fcmToken}}\"\n}"}
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "02 — Bootstrap (first screen)",
+      "item": [
+        {
+          "name": "Bootstrap",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{baseUrl}}/api/v1/bootstrap", "host": ["{{baseUrl}}"], "path": ["api", "v1", "bootstrap"]}
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "03 — Me (profile + devices + GDPR)",
+      "item": [
+        {"name": "Get me",      "request": {"method": "GET",   "url": {"raw": "{{baseUrl}}/api/v1/me",          "host": ["{{baseUrl}}"], "path": ["api", "v1", "me"]}}},
+        {"name": "Update profile", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/me/profile", "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "profile"]}, "body": {"mode": "raw", "raw": "{\n  \"fullName\": \"Alice Example\",\n  \"phone\": \"+91-98765-43210\",\n  \"digestEnabled\": true\n}"}}},
+        {"name": "Change password", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/me/change-password", "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "change-password"]}, "body": {"mode": "raw", "raw": "{\n  \"oldPassword\": \"{{password}}\",\n  \"newPassword\": \"new-strong-password\"\n}"}}},
+        {"name": "My devices",  "request": {"method": "GET",   "url": {"raw": "{{baseUrl}}/api/v1/me/devices",  "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "devices"]}}},
+        {"name": "GDPR export", "request": {"method": "GET",   "url": {"raw": "{{baseUrl}}/api/v1/me/export",   "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "export"]}}},
+        {"name": "GDPR erase (destructive!)", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/me/delete", "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "delete"]}, "body": {"mode": "raw", "raw": "{\n  \"password\": \"{{password}}\"\n}"}}},
+        {"name": "Snoozes — list", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/me/snoozes", "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "snoozes"]}}},
+        {"name": "Snoozes — create",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/me/snoozes", "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "snoozes"]}, "body": {"mode": "raw", "raw": "{\n  \"scopeType\": \"MODULE\",\n  \"scopeValue\": \"DMS\",\n  \"expiresAt\": \"2030-01-01T00:00:00\",\n  \"reason\": \"quiet during migration\"\n}"}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('snoozeId', String(j.id));"]}}]
+        },
+        {"name": "Snoozes — delete", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/me/snoozes/{{snoozeId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "me", "snoozes", "{{snoozeId}}"]}}}
+      ]
+    },
+
+    {
+      "name": "04 — FCM device",
+      "item": [
+        {"name": "Register device",   "request": {"method": "POST",   "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/fcm/register", "host": ["{{baseUrl}}"], "path": ["api", "v1", "fcm", "register"]}, "body": {"mode": "raw", "raw": "{\n  \"deviceToken\": \"{{fcmToken}}\",\n  \"platform\": \"ANDROID\"\n}"}}},
+        {"name": "Unregister device", "request": {"method": "DELETE", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/fcm/register", "host": ["{{baseUrl}}"], "path": ["api", "v1", "fcm", "register"]}, "body": {"mode": "raw", "raw": "{\n  \"deviceToken\": \"{{fcmToken}}\"\n}"}}}
+      ]
+    },
+
+    {
+      "name": "05 — Alerts: feed & read-state",
+      "item": [
+        {
+          "name": "Feed (first page)",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/feed?size=20", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "feed"], "query": [{"key": "size", "value": "20"}, {"key": "clientId", "value": "{{clientId}}", "disabled": true}, {"key": "projectId", "value": "{{projectId}}", "disabled": true}, {"key": "alertType", "value": "CRITICAL", "disabled": true}, {"key": "status", "value": "OPEN", "disabled": true}, {"key": "module", "value": "DMS", "disabled": true}, {"key": "since", "value": "2026-01-01T00:00:00", "disabled": true}, {"key": "until", "value": "2026-12-31T23:59:59", "disabled": true}]}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.items && j.items.length) {",
+            "  const a = j.items[0];",
+            "  pm.collectionVariables.set('alertId', String(a.id));",
+            "  if (a.clientId)  pm.collectionVariables.set('clientId',  String(a.clientId));",
+            "  if (a.projectId) pm.collectionVariables.set('projectId', String(a.projectId));",
+            "}",
+            "if (j.nextCursor) pm.collectionVariables.set('feedCursor', String(j.nextCursor));"
+          ]}}]
+        },
+        {"name": "Feed (next page via cursor)", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/feed?size=20&before={{feedCursor}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "feed"], "query": [{"key": "size", "value": "20"}, {"key": "before", "value": "{{feedCursor}}"}]}}},
+        {"name": "Unread count",  "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/unread-count", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "unread-count"], "query": [{"key": "clientId", "value": "{{clientId}}", "disabled": true}, {"key": "projectId", "value": "{{projectId}}", "disabled": true}]}}},
+        {"name": "Mark one read", "request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/read",   "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "read"]}}},
+        {"name": "Mark bulk read", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/read-bulk", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "read-bulk"]}, "body": {"mode": "raw", "raw": "{\n  \"alertIds\": [{{alertId}}]\n}"}}},
+        {"name": "Toggle unread",  "request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/unread", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "unread"]}}},
+        {"name": "Summary",        "request": {"method": "GET",  "url": {"raw": "{{baseUrl}}/api/v1/alerts/summary", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "summary"], "query": [{"key": "clientId", "value": "{{clientId}}", "disabled": true}, {"key": "projectId", "value": "{{projectId}}", "disabled": true}]}}}
+      ]
+    },
+
+    {
+      "name": "06 — Alerts: lifecycle (ack / resolve / dismiss / assign)",
+      "item": [
+        {"name": "Ack one",       "request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/ack", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "ack"]}}},
+        {"name": "Ack bulk",      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/ack-bulk", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "ack-bulk"]}, "body": {"mode": "raw", "raw": "{\n  \"alertIds\": [{{alertId}}]\n}"}}},
+        {"name": "Resolve one",   "request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/resolve", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "resolve"]}}},
+        {"name": "Resolve bulk",  "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/resolve-bulk", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "resolve-bulk"]}, "body": {"mode": "raw", "raw": "{\n  \"alertIds\": [{{alertId}}]\n}"}}},
+        {"name": "Dismiss one",   "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/dismiss", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "dismiss"]}, "body": {"mode": "raw", "raw": "{\n  \"reason\": \"false positive — monitoring misconfigured\"\n}"}}},
+        {"name": "Dismiss bulk",  "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/dismiss-bulk", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "dismiss-bulk"]}, "body": {"mode": "raw", "raw": "{\n  \"alertIds\": [{{alertId}}],\n  \"reason\": \"batch dismiss — known issue\"\n}"}}},
+        {"name": "Undismiss",     "request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/undismiss", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "undismiss"]}}},
+        {"name": "Assign",        "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/assign", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "assign"]}, "body": {"mode": "raw", "raw": "{\n  \"userId\": {{userId}}\n}"}}},
+        {"name": "Unassign",      "request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/unassign", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "unassign"]}}},
+        {"name": "Receipt (DELIVERED)", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/receipt", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "receipt"]}, "body": {"mode": "raw", "raw": "{\n  \"status\": \"DELIVERED\",\n  \"channel\": \"FCM\"\n}"}}},
+        {"name": "Receipt (READ)",      "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/receipt", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "receipt"]}, "body": {"mode": "raw", "raw": "{\n  \"status\": \"READ\",\n  \"channel\": \"FCM\"\n}"}}}
+      ]
+    },
+
+    {
+      "name": "07 — Alerts: search / export / admin delete",
+      "item": [
+        {"name": "Full-text search", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/search?q=port&limit=50", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "search"], "query": [{"key": "q", "value": "port"}, {"key": "limit", "value": "50"}, {"key": "clientId", "value": "{{clientId}}", "disabled": true}, {"key": "projectId", "value": "{{projectId}}", "disabled": true}]}}},
+        {"name": "Export CSV", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/export", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "export"], "query": [{"key": "clientId", "value": "{{clientId}}", "disabled": true}, {"key": "since", "value": "2026-12-01T00:00:00", "disabled": true}, {"key": "until", "value": "2026-12-31T23:59:59", "disabled": true}, {"key": "status", "value": "RESOLVED", "disabled": true}]}}},
+        {"name": "Deliveries for one alert", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/deliveries", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "deliveries"]}}},
+        {"name": "Activity timeline",  "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/activity", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "activity"]}}},
+        {"name": "Fire test alert", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/test", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "test"]}, "body": {"mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"projectId\": {{projectId}},\n  \"module\": \"DMS\",\n  \"category\": \"TEST\",\n  \"alertType\": \"CRITICAL\",\n  \"title\": \"Postman synthetic alert\",\n  \"message\": \"This is a dry-run alert from Postman\"\n}"}}},
+        {"name": "Admin soft-delete alert", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}"]}}},
+        {"name": "Admin restore alert",     "request": {"method": "POST",   "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/restore", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "restore"]}}}
+      ]
+    },
+
+    {
+      "name": "08 — Comments & reactions",
+      "item": [
+        {
+          "name": "List comments (page 1)",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/comments?size=30", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "comments"], "query": [{"key": "size", "value": "30"}, {"key": "before", "value": "", "disabled": true}]}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+            "const j = pm.response.json();",
+            "if (j.items && j.items.length) pm.collectionVariables.set('commentId', String(j.items[0].id));"
+          ]}}]
+        },
+        {
+          "name": "Post comment (with emoji)",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/comments", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "comments"]}, "body": {"mode": "raw", "raw": "{\n  \"body\": \"Looking into this 🔥 @admin\",\n  \"parentId\": null\n}"}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('commentId', String(j.id));"]}}]
+        },
+        {"name": "Edit comment",   "request": {"method": "PATCH",  "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/comments/{{commentId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "comments", "{{commentId}}"]}, "body": {"mode": "raw", "raw": "{\n  \"body\": \"Edited — rolling back the deploy ✅\"\n}"}}},
+        {"name": "Delete comment", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/comments/{{commentId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "comments", "{{commentId}}"]}}},
+        {"name": "React with emoji", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/comments/{{commentId}}/reactions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "comments", "{{commentId}}", "reactions"]}, "body": {"mode": "raw", "raw": "{\n  \"emoji\": \"👍\"\n}"}}},
+        {"name": "Unreact",          "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/comments/{{commentId}}/reactions/👍", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "comments", "{{commentId}}", "reactions", "👍"]}}}
+      ]
+    },
+
+    {
+      "name": "09 — Attachments",
+      "item": [
+        {
+          "name": "List attachments",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/attachments", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "attachments"]}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (Array.isArray(j) && j.length) pm.collectionVariables.set('attachmentId', String(j[0].id));"]}}]
+        },
+        {
+          "name": "Upload attachment (multipart)",
+          "request": {"method": "POST",
+            "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/attachments", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "attachments"]},
+            "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": []}]}
+          },
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('attachmentId', String(j.id));"]}}]
+        },
+        {"name": "Download attachment", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/attachments/{{attachmentId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "attachments", "{{attachmentId}}"]}}},
+        {"name": "Delete attachment",   "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/alerts/{{alertId}}/attachments/{{attachmentId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alerts", "{{alertId}}", "attachments", "{{attachmentId}}"]}}}
+      ]
+    },
+
+    {
+      "name": "10 — Realtime (SSE)",
+      "item": [
+        {"name": "Open SSE stream (keeps connection open)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "text/event-stream"}],
+            "url": {"raw": "{{baseUrl}}/api/v1/stream/alerts", "host": ["{{baseUrl}}"], "path": ["api", "v1", "stream", "alerts"]},
+            "description": "Postman may buffer rather than stream. Use curl for a true SSE test:\n\ncurl -N -H 'Authorization: Bearer <token>' -H 'Accept: text/event-stream' <baseUrl>/api/v1/stream/alerts\n\nEvent names: ready, ping, alert.new, alert.updated, alert.assigned, alert.comment, alert.mention, alert.repeated"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "11 — Dashboard",
+      "item": [
+        {"name": "Dashboard (last 7 days)", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/dashboard", "host": ["{{baseUrl}}"], "path": ["api", "v1", "dashboard"], "query": [{"key": "clientId", "value": "{{clientId}}", "disabled": true}, {"key": "projectId", "value": "{{projectId}}", "disabled": true}, {"key": "from", "value": "2026-12-01T00:00:00", "disabled": true}, {"key": "until", "value": "2026-12-31T23:59:59", "disabled": true}]}}}
+      ]
+    },
+
+    {
+      "name": "12 — Maintenance windows",
+      "item": [
+        {"name": "List active + upcoming", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/maintenance-windows", "host": ["{{baseUrl}}"], "path": ["api", "v1", "maintenance-windows"], "query": [{"key": "clientId", "value": "{{clientId}}", "disabled": true}]}}},
+        {"name": "Create window",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/maintenance-windows", "host": ["{{baseUrl}}"], "path": ["api", "v1", "maintenance-windows"]}, "body": {"mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"moduleType\": \"DMS\",\n  \"startsAt\": \"2026-12-20T02:00:00\",\n  \"endsAt\":   \"2026-12-20T04:00:00\",\n  \"reason\": \"DB patch cycle\"\n}"}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('windowId', String(j.id));"]}}]
+        },
+        {"name": "Cancel window", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/maintenance-windows/{{windowId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "maintenance-windows", "{{windowId}}"]}}}
+      ]
+    },
+
+    {
+      "name": "13 — Clients",
+      "item": [
+        {"name": "List clients",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/clients?includeDeleted=false", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clients"], "query": [{"key": "includeDeleted", "value": "false"}]}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (Array.isArray(j) && j.length) pm.collectionVariables.set('clientId', String(j[0].id));"]}}]
+        },
+        {"name": "List deleted clients", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/clients/deleted", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clients", "deleted"]}}},
+        {"name": "Create client",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/clients", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clients"]}, "body": {"mode": "raw", "raw": "{\n  \"code\": \"HALEON\",\n  \"name\": \"Haleon\",\n  \"status\": \"ACTIVE\",\n  \"logoUrl\": \"https://cdn.example.com/haleon.png\"\n}"}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('clientId', String(j.id));"]}}]
+        },
+        {"name": "Update client", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/clients/{{clientId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clients", "{{clientId}}"]}, "body": {"mode": "raw", "raw": "{\n  \"code\": \"HALEON\",\n  \"name\": \"Haleon India\",\n  \"status\": \"ACTIVE\",\n  \"logoUrl\": \"https://cdn.example.com/haleon-india.png\"\n}"}}},
+        {"name": "Soft-delete client", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/clients/{{clientId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clients", "{{clientId}}"]}}},
+        {"name": "Restore client",     "request": {"method": "POST",   "url": {"raw": "{{baseUrl}}/api/v1/clients/{{clientId}}/restore", "host": ["{{baseUrl}}"], "path": ["api", "v1", "clients", "{{clientId}}", "restore"]}}}
+      ]
+    },
+
+    {
+      "name": "14 — Projects",
+      "item": [
+        {"name": "List projects",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/projects?clientId={{clientId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects"], "query": [{"key": "clientId", "value": "{{clientId}}"}, {"key": "includeDeleted", "value": "false"}]}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (Array.isArray(j) && j.length) pm.collectionVariables.set('projectId', String(j[0].id));"]}}]
+        },
+        {"name": "Projects grouped by client", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/projects/by-client", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects", "by-client"]}}},
+        {"name": "Create project",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/projects", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects"]}, "body": {"mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"code\": \"HALEON_SFA\",\n  \"name\": \"Haleon SFA\",\n  \"status\": \"ACTIVE\",\n  \"logoUrl\": \"https://cdn.example.com/haleon-sfa.png\"\n}"}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('projectId', String(j.id));"]}}]
+        },
+        {"name": "Update project", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects", "{{projectId}}"]}, "body": {"mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"code\": \"HALEON_SFA\",\n  \"name\": \"Haleon SFA\",\n  \"status\": \"ACTIVE\"\n}"}}},
+        {"name": "Soft-delete project", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects", "{{projectId}}"]}}},
+        {"name": "Restore project",     "request": {"method": "POST",   "url": {"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/restore", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects", "{{projectId}}", "restore"]}}},
+        {"name": "List modules for project", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/modules", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects", "{{projectId}}", "modules"]}}},
+        {"name": "Upsert module",            "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/projects/{{projectId}}/modules", "host": ["{{baseUrl}}"], "path": ["api", "v1", "projects", "{{projectId}}", "modules"]}, "body": {"mode": "raw", "raw": "{\n  \"moduleType\": \"DMS\",\n  \"enabled\": true\n}"}}}
+      ]
+    },
+
+    {
+      "name": "15 — Servers",
+      "item": [
+        {"name": "List servers",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/servers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "servers"]}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (Array.isArray(j) && j.length) pm.collectionVariables.set('serverId', String(j[0].id));"]}}]
+        },
+        {"name": "Servers by role", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/servers/by-role?role=SFA_DB", "host": ["{{baseUrl}}"], "path": ["api", "v1", "servers", "by-role"], "query": [{"key": "role", "value": "SFA_DB"}]}}},
+        {"name": "Create server",
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/servers", "host": ["{{baseUrl}}"], "path": ["api", "v1", "servers"]}, "body": {"mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"projectId\": {{projectId}},\n  \"hostname\": \"haleon-sfa-01\",\n  \"serverRole\": \"SFA_APP\",\n  \"agentId\": \"haleon-sfa-01\",\n  \"status\": \"UP\"\n}"}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('serverId', String(j.id));"]}}]
+        },
+        {"name": "Update server",     "request": {"method": "PUT",  "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/servers/{{serverId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "servers", "{{serverId}}"]}, "body": {"mode": "raw", "raw": "{\n  \"hostname\": \"haleon-sfa-01\",\n  \"serverRole\": \"SFA_APP\"\n}"}}},
+        {"name": "Rotate agent secret", "request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/servers/{{serverId}}/agent-secret", "host": ["{{baseUrl}}"], "path": ["api", "v1", "servers", "{{serverId}}", "agent-secret"]}}}
+      ]
+    },
+
+    {
+      "name": "16 — Users / Roles / Groups",
+      "item": [
+        {"name": "List users",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/users?includeDeleted=false", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"], "query": [{"key": "includeDeleted", "value": "false"}]}}
+        },
+        {"name": "List deleted users", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/users/deleted", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "deleted"]}}},
+        {"name": "Create user", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/users", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users"]}, "body": {"mode": "raw", "raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"newuser@example.com\",\n  \"password\": \"temp-password\",\n  \"fullName\": \"New User\",\n  \"phone\": \"+91-98765-00000\",\n  \"roles\": [\"VIEWER\"]\n}"}}},
+        {"name": "Soft-delete user", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}"]}}},
+        {"name": "Restore user",     "request": {"method": "POST",   "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/restore", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "restore"]}}},
+        {"name": "Set client access", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/client-access", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "client-access"]}, "body": {"mode": "raw", "raw": "[\n  {\n    \"clientId\": {{clientId}},\n    \"canViewAlerts\": true\n  }\n]"}}},
+        {"name": "Set project access", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/project-access", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "project-access"]}, "body": {"mode": "raw", "raw": "[\n  {\n    \"projectId\": {{projectId}},\n    \"canViewAlerts\": true\n  }\n]"}}},
+        {"name": "Get project access", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/project-access", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "project-access"]}}},
+        {"name": "Set screen access",  "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/screen-access", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "screen-access"]}, "body": {"mode": "raw", "raw": "[\n  { \"screenKey\": \"ALERTS\", \"canView\": true }\n]"}}},
+        {"name": "Get screen access",  "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/users/{{userId}}/screen-access", "host": ["{{baseUrl}}"], "path": ["api", "v1", "users", "{{userId}}", "screen-access"]}}},
+        {"name": "List roles",         "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/roles", "host": ["{{baseUrl}}"], "path": ["api", "v1", "roles"]}}},
+        {"name": "List permissions",   "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/roles/permissions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "roles", "permissions"]}}},
+        {"name": "Create role",        "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/roles", "host": ["{{baseUrl}}"], "path": ["api", "v1", "roles"]}, "body": {"mode": "raw", "raw": "{\n  \"code\": \"OPERATOR\",\n  \"name\": \"Operator\",\n  \"seeAllClients\": false\n}"}}},
+        {"name": "Update role",        "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/roles/{{roleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "roles", "{{roleId}}"]}, "body": {"mode": "raw", "raw": "{\n  \"name\": \"Senior Operator\"\n}"}}},
+        {"name": "Set role permissions","request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/roles/{{roleId}}/permissions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "roles", "{{roleId}}", "permissions"]}, "body": {"mode": "raw", "raw": "[\n  \"ALERT_VIEW_DETAIL\", \"ALERT_ACK\", \"ALERT_RESOLVE\"\n]"}}},
+        {"name": "User groups — list",   "request": {"method": "GET",  "url": {"raw": "{{baseUrl}}/api/v1/user-groups", "host": ["{{baseUrl}}"], "path": ["api", "v1", "user-groups"]}}},
+        {"name": "User groups — create", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/user-groups", "host": ["{{baseUrl}}"], "path": ["api", "v1", "user-groups"]}, "body": {"mode": "raw", "raw": "{\n  \"name\": \"SFA on-call\"\n}"}}},
+        {"name": "User groups — delete", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/user-groups/{{userGroupId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "user-groups", "{{userGroupId}}"]}}},
+        {"name": "User groups — members","request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/user-groups/{{userGroupId}}/members", "host": ["{{baseUrl}}"], "path": ["api", "v1", "user-groups", "{{userGroupId}}", "members"]}}},
+        {"name": "User groups — set members","request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/user-groups/{{userGroupId}}/members", "host": ["{{baseUrl}}"], "path": ["api", "v1", "user-groups", "{{userGroupId}}", "members"]}, "body": {"mode": "raw", "raw": "[\n  { \"userId\": {{userId}} }\n]"}}}
+      ]
+    },
+
+    {
+      "name": "17 — Alert config (channels + rules)",
+      "item": [
+        {"name": "List channels",   "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alert-config/channels?clientId={{clientId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alert-config", "channels"], "query": [{"key": "clientId", "value": "{{clientId}}"}]}}},
+        {"name": "Upsert channel", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alert-config/channels", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alert-config", "channels"]}, "body": {"mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"channel\": \"EMAIL\",\n  \"enabled\": true,\n  \"configJson\": \"{\\\"host\\\":\\\"smtp.example.com\\\",\\\"port\\\":587,\\\"username\\\":\\\"alerts@example.com\\\",\\\"password\\\":\\\"redacted\\\",\\\"from\\\":\\\"alerts@example.com\\\",\\\"starttls\\\":true}\"\n}"}}},
+        {"name": "List rules",       "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/alert-config/rules?clientId={{clientId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alert-config", "rules"], "query": [{"key": "clientId", "value": "{{clientId}}"}, {"key": "projectId", "value": "{{projectId}}", "disabled": true}]}}},
+        {"name": "Create / update rule", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/alert-config/rules", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alert-config", "rules"]}, "body": {"mode": "raw", "raw": "{\n  \"clientId\": {{clientId}},\n  \"projectId\": {{projectId}},\n  \"moduleType\": \"SFA\",\n  \"category\": \"PORT_UNREACHABLE\",\n  \"alertType\": \"CRITICAL\",\n  \"channels\": \"TEAMS,EMAIL,FCM\",\n  \"enabled\": true,\n  \"active\": true\n}"}}},
+        {"name": "Delete rule", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/alert-config/rules/{{ruleId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "alert-config", "rules", "{{ruleId}}"]}}}
+      ]
+    },
+
+    {
+      "name": "18 — Escalations",
+      "item": [
+        {"name": "List groups", "request": {"method": "GET",  "url": {"raw": "{{baseUrl}}/api/v1/escalations/groups", "host": ["{{baseUrl}}"], "path": ["api", "v1", "escalations", "groups"]}}},
+        {"name": "Create group","request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/escalations/groups", "host": ["{{baseUrl}}"], "path": ["api", "v1", "escalations", "groups"]}, "body": {"mode": "raw", "raw": "{\n  \"name\": \"SFA tier-1\",\n  \"clientId\": {{clientId}}\n}"}}},
+        {"name": "List members","request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/escalations/groups/{{groupId}}/members", "host": ["{{baseUrl}}"], "path": ["api", "v1", "escalations", "groups", "{{groupId}}", "members"]}}},
+        {"name": "Add member",  "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/escalations/groups/{{groupId}}/members", "host": ["{{baseUrl}}"], "path": ["api", "v1", "escalations", "groups", "{{groupId}}", "members"]}, "body": {"mode": "raw", "raw": "{\n  \"userId\": {{userId}},\n  \"level\": 1,\n  \"delayMinutes\": 0\n}"}}},
+        {"name": "Delete member","request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/escalations/members/{{memberId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "escalations", "members", "{{memberId}}"]}}}
+      ]
+    },
+
+    {
+      "name": "19 — Subscriptions",
+      "item": [
+        {"name": "My subscriptions",     "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/subscriptions/mine", "host": ["{{baseUrl}}"], "path": ["api", "v1", "subscriptions", "mine"]}}},
+        {"name": "Toggle my subscription","request": {"method": "PUT", "url": {"raw": "{{baseUrl}}/api/v1/subscriptions/mine/{{subscriptionId}}/toggle", "host": ["{{baseUrl}}"], "path": ["api", "v1", "subscriptions", "mine", "{{subscriptionId}}", "toggle"]}}},
+        {"name": "List (admin)", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/subscriptions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "subscriptions"], "query": [{"key": "userId", "value": "{{userId}}", "disabled": true}]}}},
+        {"name": "Create", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/subscriptions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "subscriptions"]}, "body": {"mode": "raw", "raw": "{\n  \"userId\": {{userId}},\n  \"clientId\": {{clientId}},\n  \"projectId\": {{projectId}},\n  \"moduleType\": \"DMS\",\n  \"category\": \"JOB_FAILURE\",\n  \"alertType\": \"CRITICAL\",\n  \"channels\": \"FCM\",\n  \"enabled\": true\n}"}}},
+        {"name": "Update", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "subscriptions", "{{subscriptionId}}"]}, "body": {"mode": "raw", "raw": "{\n  \"enabled\": false\n}"}}},
+        {"name": "Delete", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "subscriptions", "{{subscriptionId}}"]}}},
+        {"name": "Bulk upsert", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/subscriptions/bulk", "host": ["{{baseUrl}}"], "path": ["api", "v1", "subscriptions", "bulk"]}, "body": {"mode": "raw", "raw": "[\n  { \"userId\": {{userId}}, \"clientId\": {{clientId}}, \"channels\": \"FCM\", \"enabled\": true }\n]"}}}
+      ]
+    },
+
+    {
+      "name": "20 — Screens",
+      "item": [
+        {"name": "List screens", "request": {"method": "GET",  "url": {"raw": "{{baseUrl}}/api/v1/screens", "host": ["{{baseUrl}}"], "path": ["api", "v1", "screens"]}}},
+        {"name": "Create screen","request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/screens", "host": ["{{baseUrl}}"], "path": ["api", "v1", "screens"]}, "body": {"mode": "raw", "raw": "{\n  \"screenKey\": \"ALERTS\",\n  \"displayName\": \"Alerts\"\n}"}}}
+      ]
+    },
+
+    {
+      "name": "21 — Metrics",
+      "item": [
+        {"name": "Query metrics", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/metrics?clientId={{clientId}}&from=2026-12-01T00:00:00&to=2026-12-31T23:59:59", "host": ["{{baseUrl}}"], "path": ["api", "v1", "metrics"], "query": [{"key": "clientId", "value": "{{clientId}}"}, {"key": "from", "value": "2026-12-01T00:00:00"}, {"key": "to", "value": "2026-12-31T23:59:59"}]}}}
+      ]
+    },
+
+    {
+      "name": "22 — Audit log",
+      "item": [
+        {"name": "Recent audit log",      "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/audit-log", "host": ["{{baseUrl}}"], "path": ["api", "v1", "audit-log"]}}},
+        {"name": "Audit log for user",    "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/audit-log/user/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "audit-log", "user", "{{userId}}"]}}}
+      ]
+    },
+
+    {
+      "name": "23 — Agent health (platform view)",
+      "item": [
+        {"name": "Agent fleet health", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/health/agents", "host": ["{{baseUrl}}"], "path": ["api", "v1", "health", "agents"]}}}
+      ]
+    },
+
+    {
+      "name": "24 — Dead letter queue",
+      "item": [
+        {"name": "List unresolved",
+          "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/dlq?includeResolved=false&size=100", "host": ["{{baseUrl}}"], "path": ["api", "v1", "dlq"], "query": [{"key": "includeResolved", "value": "false"}, {"key": "size", "value": "100"}]}},
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const j = pm.response.json(); if (Array.isArray(j) && j.length) pm.collectionVariables.set('dlqId', String(j[0].id));"]}}]
+        },
+        {"name": "Retry", "request": {"method": "POST",  "url": {"raw": "{{baseUrl}}/api/v1/dlq/{{dlqId}}/retry", "host": ["{{baseUrl}}"], "path": ["api", "v1", "dlq", "{{dlqId}}", "retry"]}}},
+        {"name": "Delete", "request": {"method": "DELETE", "url": {"raw": "{{baseUrl}}/api/v1/dlq/{{dlqId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "dlq", "{{dlqId}}"]}}}
+      ]
+    },
+
+    {
+      "name": "25 — Admin utilities",
+      "item": [
+        {"name": "Bcrypt hash a plaintext", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": {"raw": "{{baseUrl}}/api/v1/admin/hash", "host": ["{{baseUrl}}"], "path": ["api", "v1", "admin", "hash"]}, "body": {"mode": "raw", "raw": "{\n  \"plaintext\": \"some-password\"\n}"}}},
+        {"name": "Revoke all tokens for user","request": {"method": "POST", "url": {"raw": "{{baseUrl}}/api/v1/admin/users/{{userId}}/revoke", "host": ["{{baseUrl}}"], "path": ["api", "v1", "admin", "users", "{{userId}}", "revoke"]}}}
+      ]
+    },
+
+    {
+      "name": "26 — Webhook ingress (public)",
+      "item": [
+        {
+          "name": "External webhook (no auth)",
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": {"raw": "{{baseUrl}}/api/v1/webhooks/{{clientCode}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "webhooks", "{{clientCode}}"]},
+            "body": {"mode": "raw", "raw": "{\n  \"title\": \"External alert\",\n  \"message\": \"something fired from an external system\",\n  \"alertType\": \"WARNING\",\n  \"category\": \"EXTERNAL\"\n}"}
+          }
+        }
+      ]
+    }
+  ]
+}

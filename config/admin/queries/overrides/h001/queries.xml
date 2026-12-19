@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Haleon (H001) admin overrides.
+
+  Activated when admin.default-client-code=H001 (rare on central admin —
+  reports usually span all clients; included here as a template).
+  Only put queries that must differ from the base config/admin/queries/queries.xml.
+-->
+<queries>
+    <!--
+    Example: SUNPHARMA wants MTTR measured excluding Sundays.
+    <query>
+        <name>REPORT_MTTR_BY_CLIENT_30D</name>
+        <query>
+            SELECT client_id,
+                   ROUND(AVG(TIMESTAMPDIFF(MINUTE, created_at, resolved_at)), 2) AS mttr_minutes,
+                   COUNT(*) AS resolved_count
+              FROM bt_alert_event
+             WHERE resolved_at IS NOT NULL
+               AND created_at &gt; NOW() - INTERVAL 30 DAY
+               AND DAYOFWEEK(created_at) != 1
+             GROUP BY client_id
+        </query>
+    </query>
+    -->
+</queries>

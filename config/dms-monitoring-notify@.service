@@ -1,0 +1,11 @@
+# /etc/systemd/system/dms-monitoring-notify@.service
+[Unit]
+Description=Notify Teams on failure of %I
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/dms-monitoring.env
+ExecStart=/usr/local/bin/teams-notify.sh "%I" "failed" "$TEAMS_WEBHOOK"
+
+[Install]
+WantedBy=multi-user.target

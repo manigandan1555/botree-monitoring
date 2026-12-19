@@ -1,0 +1,7 @@
+/etc/systemd/system/dms-monitoring-heapdump@.service
+[Unit]
+Description=Upload heap dump for %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/upload-heapdump.sh

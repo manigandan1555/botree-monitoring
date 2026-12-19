@@ -1,0 +1,42 @@
+# /etc/systemd/system/dms-monitoring.service
+[Unit]
+Description=DMS Monitoring Alert Service
+Requires=network.target
+After=network.target
+
+# If the service fails, run a notifier service
+OnFailure=dms-monitoring-notify@%n.service
+
+
+[Service]
+WorkingDirectory=/mnt/ebs1/Microservices/DMS_MONITORING
+
+# Environment and configuration
+EnvironmentFile=/etc/dms-monitoring.env
+User=root
+Type=simple
+
+
+
+ExecStart=/usr/bin/java -Xms1g -Xmx2g \
+  -Dserver.port=2070 \
+  -Dlogging.file.name=/mnt/ebs1/Microservices/DMS_MONITORING/applog.log \
+  -jar /mnt/ebs1/Microservices/DMS_MONITORING/monitoring-alerts-service-0.0.1.jar \
+  --spring.config.location=/mnt/ebs1/Microservices/DMS_MONITORING/config/application.properties
+``
+
+# Notifications on lifecycle events (Start/Stop/Reload)
+
+# Ignore notification failures so they don't fail the service
+ExecStartPost=/usr/local/bin/teams-notify.sh "DMS Monitoring Alert Service" "started" "$TEAMS_WEBHOOK"
+ExecStopPost=/usr/local/bin/teams-notify.sh "DMS Monitoring Alert Service" "stopped" "$TEAMS_WEBHOOK"
+ExecReload=/usr/local/bin/teams-notify.sh "DMS Monitoring Alert Service" "reloaded" "$TEAMS_WEBHOOK"
+
+RestartSec=240
+Restart=on-failure
+
+LimitNOFILE=65536
+TimeoutStopSec=20s
+
+[Install]
+WantedBy=multi-user.target

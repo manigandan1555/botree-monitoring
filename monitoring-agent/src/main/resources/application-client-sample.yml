@@ -1,0 +1,14 @@
+# Client-specific overrides. Convention: application-client-<code>.yml
+# Activate with: --spring.profiles.active=agent,client-sample
+#
+# Only override what differs from application-agent.yml — everything else
+# inherits. Typical overrides: client/project codes, module list, cadences.
+
+agent:
+  client-code: SAMPLE
+  project-code: SAMPLE_SFA
+  modules: [SFA, DMS]   # no RNA for this client
+
+monitor:
+  rna:
+    interval-ms: 0      # belt-and-braces: 0 effectively disables the schedule

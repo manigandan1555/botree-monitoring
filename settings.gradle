@@ -1,0 +1,6 @@
+rootProject.name = 'monitoring-platform'
+
+include 'shared-schema'
+include 'monitoring-common'
+include 'monitoring-agent'
+include 'monitoring-admin'

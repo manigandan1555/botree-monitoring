@@ -1,0 +1,153 @@
+# =====================================================================
+# Agent runs on a CLIENT host. One instance per server. The agent owns
+# its own SFA/DMS/RNA datasource credentials locally — the admin service
+# never sees them. Alerts/metrics push to admin over HTTPS.
+# =====================================================================
+
+agent:
+  agent-id:     ${AGENT_ID:agent-local-01}
+  client-code:  ${CLIENT_CODE:DEMO}
+  project-code: ${PROJECT_CODE:DEMO_SFA}
+  hostname:     ${HOSTNAME:localhost}
+  environment:  ${ENV:DEV}
+
+  # What role does THIS host play? Stamped onto every alert so operators
+  # instantly know which box misbehaved. Valid values seeded in bt_server_role.
+  server-role:  ${SERVER_ROLE:OTHER}       # e.g. SFA_DB | DMS_APP | DB_MASTER | INTEGRATION
+
+  # Which module this host belongs to, when applicable.
+  module-type:  ${MODULE_TYPE:}            # SFA | DMS | RNA | <blank>
+
+  config-refresh-seconds: 60
+
+  # AGENT query XML location in the global config tree. Admin has its own
+  # separate folder at config/admin/queries/. Per-company overrides live in
+  # <location>/overrides/<companyCode>/*.xml and match agent.client-code.
+  query:
+    location: ${AGENT_QUERY_LOCATION:config/agent/queries}
+
+  # Hint only — real gating comes from bt_app_module.enabled in the admin DB,
+  # plus whether the matching *DataSource bean actually resolves below.
+  modules:
+    - SFA
+    - DMS
+    - RNA
+
+# ---------------------------------------------------------------------
+# Shared monitoring DB — agent writes metrics/alerts here (legacy path)
+# and reads its config from it. Prefer the HTTP ingest path below when
+# the network allows it.
+# ---------------------------------------------------------------------
+monitoring:
+  datasource:
+    url:  jdbc:mysql://${MON_DB_HOST:localhost}:3306/monitoring?useSSL=false&serverTimezone=UTC
+    username: ${MON_DB_USER:monitor}
+    password: ${MON_DB_PASS:monitor}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  tables:
+    prefix: ${TABLE_PREFIX:bt_}
+
+# ---------------------------------------------------------------------
+# Preferred path: push through admin's HTTPS ingestion. No DB creds needed.
+# ---------------------------------------------------------------------
+admin:
+  base-url:  ${ADMIN_BASE_URL:}             # e.g. https://admin.monitoring.internal
+  agent-key: ${ADMIN_AGENT_KEY:}            # per-agent key, rotated via admin
+
+# ---------------------------------------------------------------------
+# PER-MODULE TARGET DATASOURCES (owned by this agent). Only wire what
+# exists on this host. A missing bean = that module's monitor silently
+# skips. A client with no RNA simply doesn't define rnaDataSource.
+# ---------------------------------------------------------------------
+sfa:
+  datasource:
+    url:  ${SFA_DB_URL:}
+    username: ${SFA_DB_USER:}
+    password: ${SFA_DB_PASS:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+dms:
+  datasource:
+    url:  ${DMS_DB_URL:}
+    username: ${DMS_DB_USER:}
+    password: ${DMS_DB_PASS:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+rna:
+  datasource:
+    url:  ${RNA_DB_URL:}
+    username: ${RNA_DB_USER:}
+    password: ${RNA_DB_PASS:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+dispatcher:
+  # Channels the agent will attempt locally when the matched alert_rule has no
+  # channels CSV. FCM is NOT allowed here — it's always delivered by admin.
+  default-channels: [EMAIL, TEAMS]
+
+server:
+  tomcat:
+    threads:
+      max: 20
+      min-spare: 2
+    max-connections: 200
+spring:
+  main:
+    banner-mode: off
+  jmx:
+    enabled: false
+
+monitor:
+  db:
+    health:
+      interval-ms: 60000
+  sfa:
+    interval-ms: 120000
+  dms:
+    interval-ms: 120000
+    # Per-job cron schedules; default "-" = disabled. Set via env or override here.
+    failed-jobs:
+      cron: ${DMS_FAILED_JOBS_CRON:-}
+    region-tertiary:
+      cron: ${DMS_REGION_TERTIARY_CRON:-}
+    region-secondary:
+      cron: ${DMS_REGION_SECONDARY_CRON:-}
+    processlist:
+      cron: ${DMS_PROCESSLIST_CRON:-}
+  rna:
+    interval-ms: 120000
+    failed-jobs:
+      cron: ${RNA_FAILED_JOBS_CRON:-}
+  recon:
+    pda-orders:
+      cron: ${RECON_PDA_ORDERS_CRON:-}
+    order-compare:
+      cron: ${RECON_ORDER_COMPARE_CRON:-}
+    salesman-master:
+      cron: ${RECON_SALESMAN_MASTER_CRON:-}
+    salesman-route-customers:
+      cron: ${RECON_SALESMAN_ROUTE_CUSTOMERS_CRON:-}
+    salesman-route-customers-missing:
+      cron: ${RECON_SALESMAN_ROUTE_CUSTOMERS_MISSING_CRON:-}
+
+# External SFA REST service (optional — only needed by SfaRestClient callers).
+sfa:
+  base:
+    url: ${SFA_BASE_URL:}
+
+# ---------------------------------------------------------------------
+# PORT HEALTH probes — TCP connect-check per deployed Java app. For a
+# Haleon-style SFA client box running on 9001/9002/9003, add one check
+# per port and point logFile at the app log. On connect failure the
+# agent sends a CRITICAL alert with the log tail attached.
+# ---------------------------------------------------------------------
+monitor:
+  ports:
+    enabled:            ${PORT_HEALTH_ENABLED:false}
+    cron:               ${PORT_HEALTH_CRON:0/30 * * * * *}
+    connect-timeout-ms: ${PORT_CONNECT_TIMEOUT_MS:2000}
+    log-tail-bytes:     ${PORT_LOG_TAIL_BYTES:65536}
+    checks: []    # populated per-host, e.g.
+                  # - { name: "SFA app",     host: localhost, port: 9001, module: SFA, logFile: /var/log/sfa/app.log }
+                  # - { name: "SFA batch",   host: localhost, port: 9002, module: SFA, logFile: /var/log/sfa/batch.log }
+                  # - { name: "SFA integ",   host: localhost, port: 9003, module: SFA, logFile: /var/log/sfa/integration.log }

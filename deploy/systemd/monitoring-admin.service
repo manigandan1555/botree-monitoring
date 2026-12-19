@@ -1,0 +1,42 @@
+[Unit]
+Description=Monitoring Admin API (central)
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=botree
+Group=botree
+
+# Install layout (see deploy/scripts/install-admin.sh):
+#   /opt/botree/monitoring-admin/monitoring-admin.jar
+#   /etc/botree/monitoring-admin.env
+#   /var/log/botree/monitoring-admin/
+#   /var/lib/botree/monitoring-admin/   (firebase creds, etc.)
+WorkingDirectory=/opt/botree/monitoring-admin
+EnvironmentFile=/etc/botree/monitoring-admin.env
+
+# JAVA_OPTS, SPRING_PROFILES_ACTIVE, DB_*, JWT_SECRET, AGENT_KEY, CRYPTO_*, FCM_* come from env file
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/botree/monitoring-admin/monitoring-admin.jar
+
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/botree/monitoring-admin /var/lib/botree/monitoring-admin
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+StandardOutput=append:/var/log/botree/monitoring-admin/stdout.log
+StandardError=append:/var/log/botree/monitoring-admin/stderr.log
+
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

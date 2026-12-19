@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<style>
+.table-with-border {
+	border-collapse: collapse;
+	width: 75%;
+	border: 1px solid #dbe1e6;
+	font-size: 12px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.table-with-border th {
+	border: 1px solid #dbe1e6;
+	text-align: center;
+	padding: 8px 5px;
+	color: #546e7a;
+}
+
+.table-with-border td {
+	border: 1px solid #dbe1e6;
+	padding: 8px 5px;
+	color: #546e7a;
+}
+
+.table-with-border tr:nth-child(even) {
+	background-color: #f2f2f7;
+}
+
+.table-with-border tr:hover {
+	background-color: #f2f2f7;
+}
+
+.table-with-border tr.header {
+	background-color: #ffffff;
+}
+
+.table-with-border tbody tr {
+	border-top: 1px solid #d8dae2;
+}
+
+.right-align {
+	text-align: right;
+}
+</style>
+<title>PDA Order Status</title>
+</head>
+
+<body>
+	<p>Dear Team,</p>
+	<p>Please find the current O2B status below:</p>
+	<ul>
+		<li>Total # of secondary orders: <span th:text="${pdaOrderDetails.sumDistributorOrders}"></span></li>
+		<li>Out of which <span th:text="${pdaOrderDetails.invoicedOrders}"></span> orders are converted to Bill so far.</li>
+		<li>Total Territory order count: <span th:text="${pdaOrderDetails.sumCustomerOrders}"></span></li>
+	</ul>
+
+	<table class="table-with-border" style='width: 100%;'>
+		<tr class="header">
+			<th>Details</th>
+			<th>Order Booked in SFA</th>
+			<th>Existing Customer Order Count</th>
+			<th>New Customer Order Count</th>
+			<th>Order Received: DMS</th>
+			<th>Pending SFA to DMS</th>
+		</tr>
+		<tr >
+			<td >Secondary Order Count</td>
+			<td th:text="${pdaOrderDetails.sfaSecondaryOrders}"></td>
+			<td th:text="${pdaOrderDetails.distributorOrders}"></td>
+			<td th:text="${pdaOrderDetails.newCustomerDistOrders}"></td>
+			<td th:text="${pdaOrderDetails.sumDistributorOrders}"></td>
+			<td th:text="${pdaOrderDetails.orderSecondaryDiff}"></td>
+		</tr>
+		<tr >
+			<td >Territory Order Count</td>
+			<td th:text="${pdaOrderDetails.sfaTertiaryOrders}"></td>
+			<td th:text="${pdaOrderDetails.customerOrders}"></td>
+			<td th:text="${pdaOrderDetails.newCustomerOrders}"></td>
+			<td th:text="${pdaOrderDetails.sumCustomerOrders}"></td>
+			<td th:text="${pdaOrderDetails.orderTertiaryDiff}"></td>
+		</tr>
+	</table>
+
+	<p>
+		Thanks & Regards,<br />Dept. - IT ( HALEON )<br />
+		Data Source : Botree CSNG Database
+	</p>
+</body>
+
+</html>

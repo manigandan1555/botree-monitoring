@@ -1,0 +1,120 @@
+server:
+  port: ${ADMIN_PORT:8081}
+
+spring:
+  application:
+    name: monitoring-admin
+  datasource:
+    url:  jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:monitoring}?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true
+    username: ${DB_USER:monitor}
+    password: ${DB_PASS:monitor}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size:    ${APP_ATTACHMENT_MAX_FILE_SIZE:25MB}
+      max-request-size: ${APP_ATTACHMENT_MAX_FILE_SIZE:25MB}
+
+app:
+  # Fallback logo when neither project nor client has a logo_url set. Full URL
+  # (CDN / S3 / static route). Mobile uses it as the placeholder on alert cards.
+  default-logo-url: ${APP_DEFAULT_LOGO_URL:}
+  # Local dir where alert attachments are stored. Must be writable by the admin
+  # process. Files land in <dir>/<alertId>/<uuid>-<filename>.
+  attachment-dir:  ${APP_ATTACHMENT_DIR:/var/lib/monitoring-admin/attachments}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:please-change-this-32-byte-minimum-secret-value}
+    access-ttl-seconds:  ${JWT_ACCESS_TTL:900}
+    refresh-ttl-seconds: ${JWT_REFRESH_TTL:1209600}
+  jwt-header: Authorization
+  jwt-prefix: "Bearer "
+
+  public-paths:
+    - /api/v1/auth/login
+    - /api/v1/auth/refresh
+    - /api/v1/webhooks/**
+    - /actuator/health
+    - /actuator/info
+    - /actuator/prometheus
+    - /v3/api-docs/**
+    - /swagger-ui/**
+    - /swagger-ui.html
+
+  agent-paths:
+    - /api/internal/**
+  agent-role: AGENT
+  agent-key-header: X-Agent-Key
+  agent-key: ${AGENT_KEY:}
+
+  cors:
+    allowed-origins:
+      - "http://localhost:*"
+      - "https://*.yourdomain.com"
+    allow-credentials: true
+
+  login:
+    rate-per-minute: ${LOGIN_RATE_PER_MIN:5}
+
+  bootstrap:
+    admin:
+      enabled: ${SEED_ADMIN:true}
+      username: ${SEED_ADMIN_USER:admin}
+      email:    ${SEED_ADMIN_EMAIL:admin@local}
+      password: ${SEED_ADMIN_PASS:ChangeMe!123}
+
+crypto:
+  master-key: ${CRYPTO_MASTER_KEY:}
+  salt:       ${CRYPTO_SALT:}
+
+alerts:
+  dedup-window-minutes: 15
+
+retention:
+  cron: "0 15 3 * * *"
+  metric-days: 30
+  usage-days: 90
+  alert-days: 180
+  delivery-days: 60
+  audit-days: 365
+
+escalation:
+  scheduler:
+    interval-ms: 60000
+
+health:
+  agent:
+    warn-minutes: 3
+    down-minutes: 10
+
+admin:
+  # Global config tree shared with the agent: /config/{admin,agent}/queries.
+  # AdminQueryService loads <admin.query.location>/*.xml as base, plus
+  # <admin.query.location>/overrides/<companyCode>/*.xml for per-company overrides.
+  query:
+    location: ${ADMIN_QUERY_LOCATION:config/admin/queries}
+  # Which company's override folder to pull. Blank = no override (default for
+  # the central admin, since reports span all clients).
+  default-client-code: ${ADMIN_DEFAULT_CLIENT:}
+
+fcm:
+  credentials-path: ${FCM_CREDENTIALS_PATH:classpath:firebase-service-account.json}
+
+webhook:
+  secret: ${WEBHOOK_SECRET:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

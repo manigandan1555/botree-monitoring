@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Haleon (CLIENT_CODE=H001) agent overrides.
+
+  Folder convention: config/agent/queries/overrides/<company-code>/  (lower-case).
+  Picked when the agent's `agent.client-code` is 'H001'.
+  Everything not listed here falls through to the base
+  config/agent/queries/queries.xml.
+-->
+<queries>
+
+    <!-- Example: DMS orders on a client that uses a legacy table name -->
+    <query>
+        <name>SELECT_DMS_SUMMARY_ORDERS_COUNT</name>
+        <query>
+            SELECT COUNT(*) AS cnt
+              FROM legacy_order_header_v2
+             WHERE DATE(created_at) = CURDATE()
+        </query>
+    </query>
+
+    <!-- Example: slower threshold for a chatty SFA installation -->
+    <query>
+        <name>SELECT_FAILED_DB_JOBS</name>
+        <query>
+            SELECT ID, TIME, INFO
+              FROM information_schema.PROCESSLIST
+             WHERE COMMAND != 'Sleep'
+               AND TIME &gt; 15      -- this client runs reports that legitimately take ~10s
+             LIMIT 20
+        </query>
+    </query>
+
+</queries>

@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<queries>
+    <query name="SELECT_FAILED_DB_JOBS">
+        SELECT Slno, ProcessName, ProcedureName, EventSchedularName, StartTime, EndTime, Status, ErrorDetails, Remarks, ModDt
+        FROM pdaeventschedulerdetails
+        WHERE Status='Failed' and StartTime >= NOW() - INTERVAL 5 MINUTE
+        union all
+        select Slno, ProcessName, ProcedureName, EventSchedularName, StartTime, EndTime, Status, ErrorDetails, Remarks, ModDt
+        from eventschedulerdetails
+        where Status='Failed' and StartTime >= NOW() - INTERVAL 5 MINUTE;
+    </query>
+    <query name="SELECT_PDA_ORDERS_COUNT">
+        SELECT
+        SUM(CASE WHEN src = 'Customer' THEN cnt ELSE 0 END) AS customer_orders,
+        SUM(CASE WHEN src = 'NewCustomer' THEN cnt ELSE 0 END) AS new_customer_orders,
+        (SUM(CASE WHEN src = 'Customer' THEN cnt ELSE 0 END)
+        +SUM(CASE WHEN src = 'NewCustomer' THEN cnt ELSE 0 END)) sum_customer_orders,
+        SUM(CASE WHEN src = 'Distributor' THEN cnt ELSE 0 END) distributor_orders,
+        (SUM(CASE WHEN src = 'Distributor' THEN cnt ELSE 0 END)
+        +SUM(CASE WHEN src = 'NewCustomer_distcorder' THEN cnt ELSE 0 END))AS sum_distributor_orders,
+        SUM(CASE WHEN src = 'NewCustomer_distcorder' THEN cnt ELSE 0 END) AS new_customer_dist_orders,
+        SUM(CASE WHEN src = 'Invoice' THEN cnt ELSE 0 END) AS invoiced_orders
+        FROM (
+        SELECT 'Customer' AS src, COUNT(*) AS cnt
+        FROM SFA2Console_OrderBookingHeader A
+        INNER JOIN customer c ON c.CmpCode = A.CmpCode AND A.DistrCode = c.CustomerCode
+        WHERE DATE(A.OrderDt) = CURRENT_DATE()
+
+        UNION ALL
+
+        SELECT 'Distributor' AS src, COUNT(*) AS cnt
+        FROM SFA2Console_OrderBookingHeader A
+        INNER JOIN distributor B ON A.CmpCode = B.CmPCode AND A.DistrCode = B.DistrCode
+        WHERE DATE(A.OrderDt) = CURRENT_DATE()
+
+        UNION ALL
+
+        SELECT 'NewCustomer' AS src, COUNT(*) AS cnt
+        FROM sfa2console_newCustomer_orderbookingheader A
+        INNER JOIN customer c ON c.CmpCode = A.CmpCode AND A.DistrCode = c.CustomerCode
+        WHERE DATE(A.OrderDt) = CURRENT_DATE()
+
+        UNION ALL
+
+        SELECT 'NewCustomer_distcorder' AS src, COUNT(*) AS cnt
+        FROM sfa2console_newCustomer_orderbookingheader A
+        INNER JOIN distributor B ON A.CmpCode = B.CmPCode AND A.DistrCode = B.DistrCode
+        WHERE DATE(A.OrderDt) = CURRENT_DATE()
+
+        UNION ALL
+
+        SELECT 'Invoice' AS src, COUNT(*) AS cnt
+        FROM invoiceheader ih
+        JOIN offlineorderheader o ON o.CmpCode = ih.CmpCode AND o.OrderNo = ih.OrderNo AND o.DistrCode = ih.DistrCode
+        AND o.OrderDt = ih.InvoiceDt
+        WHERE ih.CmpCode = 'H001' AND ih.InvoiceDt = CURRENT_DATE()
+        AND o.OrderType = '2')as res;
+    </query>
+
+    <query name="SELECT_DMS_SUMMARY_ORDERS_COUNT">
+        SELECT
+        SUM(CASE WHEN src = 'Customer' THEN cnt ELSE 0 END) AS customer_orders,
+        SUM(CASE WHEN src = 'NewCustomer' THEN cnt ELSE 0 END) AS new_customer_orders,
+        (SUM(CASE WHEN src = 'Customer' THEN cnt ELSE 0 END)
+        +SUM(CASE WHEN src = 'NewCustomer' THEN cnt ELSE 0 END)) sum_customer_orders,
+        SUM(CASE WHEN src = 'Distributor' THEN cnt ELSE 0 END) distributor_orders,
+        (SUM(CASE WHEN src = 'Distributor' THEN cnt ELSE 0 END)
+        +SUM(CASE WHEN src = 'NewCustomer_distcorder' THEN cnt ELSE 0 END))AS sum_distributor_orders,
+        SUM(CASE WHEN src = 'NewCustomer_distcorder' THEN cnt ELSE 0 END) AS new_customer_dist_orders,
+        SUM(CASE WHEN src = 'Invoice' THEN cnt ELSE 0 END) AS invoiced_orders,
+        SUM(CASE WHEN src = 'AssetTracker' THEN cnt ELSE 0 END) AS asset_tracker_count
+        FROM (
+        SELECT 'Customer' AS src, COUNT(*) AS cnt
+        FROM SFA2Console_OrderBookingHeader A
+        INNER JOIN customer c ON c.CmpCode = A.CmpCode AND A.DistrCode = c.CustomerCode
+        WHERE DATE(A.OrderDt) = :transactionDate
+
+        UNION ALL
+
+        SELECT 'Distributor' AS src, COUNT(*) AS cnt
+        FROM SFA2Console_OrderBookingHeader A
+        INNER JOIN distributor B ON A.CmpCode = B.CmPCode AND A.DistrCode = B.DistrCode
+        WHERE DATE(A.OrderDt) = :transactionDate
+
+        UNION ALL
+
+        SELECT 'NewCustomer' AS src, COUNT(*) AS cnt
+        FROM sfa2console_newCustomer_orderbookingheader A
+        INNER JOIN customer c ON c.CmpCode = A.CmpCode AND A.DistrCode = c.CustomerCode
+        WHERE DATE(A.OrderDt) = :transactionDate
+
+        UNION ALL
+
+        SELECT 'NewCustomer_distcorder' AS src, COUNT(*) AS cnt
+        FROM sfa2console_newCustomer_orderbookingheader A
+        INNER JOIN distributor B ON A.CmpCode = B.CmPCode AND A.DistrCode = B.DistrCode
+        WHERE DATE(A.OrderDt) = :transactionDate
+
+        UNION ALL
+
+        SELECT 'Invoice' AS src, COUNT(*) AS cnt
+        FROM invoiceheader ih
+        JOIN offlineorderheader o ON o.CmpCode = ih.CmpCode AND o.OrderNo = ih.OrderNo AND o.DistrCode = ih.DistrCode
+        AND o.OrderDt = ih.InvoiceDt
+        WHERE ih.CmpCode = 'H001' AND ih.InvoiceDt = :transactionDate
+        AND o.OrderType = '2'
+
+        union all
+
+        select 'AssetTracker' AS src, COUNT(*) AS cnt from sfa2console_assetTracker
+        where AssetTrackerDate=:transactionDate
+        )as res;
+    </query>
+
+    <query name="SELECT_RNA_RDF_ORDERS_COUNT">
+        SELECT
+        (SELECT COUNT(DISTINCT distributor_erpid, order_id)
+        FROM rdf_secondary_order
+        WHERE order_date = :transactionDate
+        AND OrderSourceType = 'SFA') AS rdfSecondaryOrders,
+
+        (SELECT COUNT(DISTINCT order_id)
+        FROM rdf_tertiary_order
+        WHERE order_date = :transactionDate
+        AND OrderSourceType = 'SFA') AS rdfTertiaryOrders,
+
+        (SELECT COUNT(DISTINCT asset_tracker_ref_no)
+        FROM rdf_posmdata
+        WHERE asset_tracker_date = :transactionDate) AS rdfAssetTracking,
+
+        (SELECT COUNT(DISTINCT distributor_code, OrderNo)
+        FROM rpt_fillrate_cube
+        WHERE OrderDt = :transactionDate) AS rnaSecondaryOrders,
+
+        (SELECT COUNT(DISTINCT sfa_order_no)
+        FROM rpt_stockiest_order_booking_last_hierarchy_t
+        WHERE order_dt =:transactionDate) AS rnaTertiaryOrders,
+
+        (SELECT COUNT(DISTINCT asset_tracker_ref_no)
+        FROM rpt_asset_tracker_last_hierarchy_t
+        WHERE asset_tracker_date =:transactionDate) AS rnaAssetTracking;
+    </query>
+
+    <query name="SELECT_SFA_SUMMARY_ORDERS_COUNT_TEMP">
+        SELECT 0 sfaSecondaryOrders,0 sfaTertiaryOrders,0 assetTrackerCount where '2026-03-18'=:transactionDate;
+    </query>
+    <query name="SELECT_SFA_SUMMARY_ORDERS_COUNT">
+        SELECT
+        (
+        SELECT COUNT(DISTINCT CASE
+        WHEN sm.LevelCode IN (1,3,5) THEN oh.OrderNo
+        END)
+        FROM orderbookingheader oh
+        JOIN orderbookingdetails od
+        ON oh.CmpCode = od.CmpCode
+        AND oh.DistrCode = od.DistrCode
+        AND oh.OrderNo = od.OrderNo
+        JOIN supplychainmaster sm
+        ON sm.CmpCode = oh.CmpCode
+        AND sm.membercode = oh.DistrCode
+        WHERE oh.OrderDt = :transactionDate
+        ) AS sfaSecondaryOrders,
+
+        (
+        SELECT COUNT(DISTINCT CASE
+        WHEN sm.LevelCode = 2 THEN oh.OrderNo
+        END)
+        FROM orderbookingheader oh
+        JOIN orderbookingdetails od
+        ON oh.CmpCode = od.CmpCode
+        AND oh.DistrCode = od.DistrCode
+        AND oh.OrderNo = od.OrderNo
+        JOIN supplychainmaster sm
+        ON sm.CmpCode = oh.CmpCode
+        AND sm.membercode = oh.DistrCode
+        WHERE oh.OrderDt = :transactionDate
+        ) AS sfaTertiaryOrders,
+
+        (
+        SELECT COUNT(DISTINCT AssetTrackerRefNo)
+        FROM assettracker
+        WHERE AssetTrackerDate = :transactionDate
+        ) AS assetTrackerCount;
+    </query>
+    <query name="SELECT_SFA_ORDERS_COUNT">
+        SELECT
+            COUNT(DISTINCT CASE WHEN sm.LevelCode IN (1,3,5) THEN oh.OrderNo END) AS sfaSecondaryOrders,
+            COUNT(DISTINCT CASE WHEN sm.LevelCode = 2 THEN oh.OrderNo END)    AS sfaTertiaryOrders
+        FROM orderbookingheader oh
+        JOIN orderbookingdetails od
+            ON oh.CmpCode = od.CmpCode
+            AND oh.DistrCode = od.DistrCode
+            AND oh.OrderNo = od.OrderNo
+        JOIN supplychainmaster sm
+            ON sm.CmpCode = oh.CmpCode
+            AND sm.membercode = oh.DistrCode
+        WHERE oh.OrderDt = CURRENT_DATE();
+    </query>
+    <query name="SELECT_SFA_ORDERS_COUNT_TEMP">
+        select 100 as 'sfaTertiaryOrders',200 as 'sfaSecondaryOrders' ;
+    </query>
+
+    <query name="SELECT_DB_PROCESSLIST_JOBS">
+        SELECT
+        NOW() AS check_time,
+        ID,
+        USER,
+        HOST,
+        DB,
+        COMMAND,
+        TIME,
+        STATE,
+        INFO,
+
+        CASE
+        WHEN STATE LIKE '%metadata lock%' THEN 'MDL Lock (DDL blocked)'
+        WHEN STATE = 'System lock' THEN 'Possible MDL / Table Lock'
+        WHEN STATE LIKE '%table lock%' THEN 'Table Lock'
+        WHEN STATE LIKE '%Waiting for%' THEN 'Row Lock / Wait'
+        WHEN TIME > 600 THEN 'Long Running Query'
+        ELSE 'Other'
+        END AS lock_type, -- converting HEAP to ondisk
+
+        CASE
+        WHEN STATE = 'System lock' THEN
+        'Check metadata locks / open transactions / DDL blockers'
+        WHEN STATE LIKE '%metadata lock%' THEN
+        'DDL waiting - find blocking session and KILL'
+        WHEN STATE LIKE '%Waiting for%' THEN
+        'Row-level lock - check conflicting UPDATE/INSERT'
+        WHEN TIME > 600 THEN
+        'Query optimization required'
+        ELSE 'Investigate'
+        END AS recommendation
+
+        FROM information_schema.processlist
+        WHERE
+        (
+        TIME > 600
+        OR STATE LIKE '%lock%'
+        OR STATE = 'System lock'
+        OR STATE = 'converting HEAP to ondisk'
+        )
+        AND COMMAND NOT IN ('Sleep','Binlog Dump','Daemon','Connect')
+        AND STATE IS NOT NULL
+        AND INFO IS NOT NULL;
+    </query>
+    <query name="CHECK_DB_PROCESSLIST_ALREADY_SENT">
+        SELECT COUNT(*) FROM mysql_sent_process_signatures WHERE signature_hash = :signature_hash
+    </query>
+    <query name="INSERT_NEW_DB_PROCESSLIST">
+        INSERT IGNORE INTO mysql_sent_process_signatures(signature_hash, process_id, info) VALUES (:signatureHash, :processId, :info)
+    </query>
+
+    <query name="SELECT_FAILED_RNA_DB_JOBS">
+        SELECT Slno, ProcessName, ProcedureName, EventSchedularName, StartTime, EndTime, Status, ErrorDetails, Remarks, ModDt
+        FROM eventschedulerdetails_slave
+        WHERE Status='Failed' and StartTime >= NOW() - INTERVAL 5 MINUTE
+        union all
+        select Slno, ProcessName, ProcedureName, EventSchedularName, StartTime, EndTime, Status, ErrorDetails, Remarks, ModDt
+        from dashboard_eventschedulerdetails
+        where Status='Failed' and StartTime >= NOW() - INTERVAL 5 MINUTE;
+    </query>
+
+    <query name="SELECT_DMS_SALESMAN_MASTER_COUNT">
+        select * from DMS_SalesmanCountReport;
+    </query>
+    <query name="SELECT_SFA_SALESMAN_MASTER_COUNT">
+        SELECT
+            s.DistrSalesmanCode AS salesmanCode,
+            COUNT(DISTINCT s.DistrCode) AS distributorCount,
+            -- Route
+            IF(SUM(IFNULL(r.routeCount, 0)) > 0, 'Yes', 'No') AS beatAvailable,
+            IFNULL(SUM(r.routeCount), 0) AS beatCount,
+            IF(SUM(IFNULL(r.todaysBeatCount, 0)) > 0, 'Yes', 'No') AS todaysBeatAvailable,
+            IFNULL(SUM(r.todaysBeatCount), 0) AS todaysBeatCount,
+            -- Customer
+            IF(SUM(IFNULL(c.customerCount, 0)) > 0, 'Yes', 'No') AS customerAvailable,
+            IFNULL(SUM(c.customerCount), 0) AS customerCount,
+            -- Store Salesman
+            IF(SUM(IFNULL(sw.totalCount, 0)) > 0, 'Yes', 'No') AS iStoreDashboardAvailable,
+            IFNULL(SUM(sw.totalCount), 0) AS iStoreDashboardCount,
+            -- Store Retailer
+            IF(SUM(IFNULL(rw.totalCount, 0)) > 0, 'Yes', 'No') AS iStoreCustomerAvailable,
+            IFNULL(SUM(rw.totalCount), 0) AS iStoreCustomerCount,
+            -- Product
+            IF(SUM(IFNULL(p.productCount, 0)) > 0, 'Yes', 'No') AS productAvailable,
+            IFNULL(SUM(p.productCount), 0) AS productCount
+        FROM salesman s
+        LEFT JOIN (
+            SELECT
+            CmpCode,
+            DistrCode,
+            DistrSalesmanCode,
+            COUNT(DISTINCT IF(CoverageDt = CURDATE(), RouteCode, NULL)) AS routeCount,
+            COUNT(DISTINCT IF(CoverageDt = CURDATE() AND TodaysBeat = 'Y', RouteCode, NULL)) AS todaysBeatCount
+            FROM route
+            WHERE CmpCode = 'H001'
+            GROUP BY CmpCode, DistrCode, DistrSalesmanCode
+        ) r
+        ON s.CmpCode = r.CmpCode
+        AND s.DistrCode = r.DistrCode
+        AND s.DistrSalesmanCode = r.DistrSalesmanCode
+        LEFT JOIN (
+            SELECT
+            cm.CmpCode,
+            cm.DistrCode,
+            cm.DistrSalesmanCode,
+            COUNT(DISTINCT cm.CustomerCode) AS customerCount
+            FROM customer cm
+            INNER JOIN (Select distinct
+            CmpCode,
+            DistrCode,
+            DistrSalesmanCode,
+            RouteCode
+            FROM route
+            WHERE CmpCode = 'H001'
+            AND CoverageDt =curdate()) rm
+            ON rm.CmpCode = cm.CmpCode
+            AND rm.DistrCode = cm.DistrCode
+            AND rm.DistrSalesmanCode = cm.DistrSalesmanCode
+            AND rm.RouteCode = cm.RouteCode
+            WHERE cm.CmpCode = 'H001'
+            AND cm.isActive = 'Y'
+            GROUP BY cm.CmpCode, cm.DistrCode, cm.DistrSalesmanCode
+        ) c
+        ON s.CmpCode = c.CmpCode
+        AND s.DistrCode = c.DistrCode
+        AND s.DistrSalesmanCode = c.DistrSalesmanCode
+        LEFT JOIN (
+            SELECT
+            CmpCode,
+            DistrCode,
+            SalesmanCode,
+            COUNT(*) AS totalCount
+            FROM salesmanwisedashboard
+            WHERE CmpCode = 'H001'
+            GROUP BY CmpCode, DistrCode, SalesmanCode
+        ) sw
+        ON s.CmpCode = sw.CmpCode
+        AND s.DistrCode = sw.DistrCode
+        AND s.DistrSalesmanCode = sw.SalesmanCode
+        LEFT JOIN (
+            SELECT
+            CmpCode,
+            DistrCode,
+            SalesmanCode,
+            COUNT(*) AS totalCount
+            FROM retailerwisepayoutreport
+            WHERE CmpCode = 'H001'
+            GROUP BY CmpCode, DistrCode, SalesmanCode
+        ) rw
+        ON s.CmpCode = rw.CmpCode
+        AND s.DistrCode = rw.DistrCode
+        AND s.DistrSalesmanCode = rw.SalesmanCode
+        LEFT JOIN (
+            SELECT
+            CmpCode,
+            DistrCode,
+            COUNT(DISTINCT ProdCode) AS productCount
+            FROM productbatch
+            WHERE CmpCode = 'H001'
+            GROUP BY CmpCode, DistrCode
+        ) p
+        ON s.CmpCode = p.CmpCode
+        AND s.DistrCode = p.DistrCode
+        WHERE s.CmpCode = 'H001'
+        AND s.ActiveFlag = 'Y'
+        GROUP BY
+        s.CmpCode,
+        s.DistrSalesmanCode;
+    </query>
+    <query name="SELECT_SFA_SALESMAN_MASTER_COUNT_TMP">
+        select * from DMS_SalesmanCountReport;
+    </query>
+    <query name="DEL_SFA_SALESMAN_MASTER_COUNT">
+        delete from sfa_salesmancountreport where cmpcode=:cmpCode;
+    </query>
+    <query name="INSERT_SFA_SALESMAN_MASTER_COUNT">
+        INSERT INTO sfa_salesmancountreport
+        (`SalesmanCode`, `DistributorCount`, `BeatAvailable`, `BeatCount`, `TodaysBeatAvailable`, `TodaysBeatCount`,
+        `CustomerAvailable`, `CustomerCount`, `iStoreDashboardAvailable`, `iStoreDashboardCount`, `iStoreCustomerAvailable`,
+        `iStoreCustomerCount`, `ProductAvailable`, `ProductCount`)
+        VALUES
+        (:salesmanCode, :distributorCount, :beatAvailable, :beatCount, :todaysBeatAvailable, :todaysBeatCount,
+        :customerAvailable, :customerCount, :iStoreDashboardAvailable, :iStoreDashboardCount, :iStoreCustomerAvailable,
+        :iStoreCustomerCount, :productAvailable, :productCount)
+        ON DUPLICATE KEY UPDATE
+        DistributorCount = VALUES(DistributorCount);
+
+    </query>
+
+    <query name="SELECT_DMS_SFA_SALESMAN_MASTER_RECONCILIATION">
+        SELECT
+        d.SalesmanCode,
+        d.DistributorCount AS distributorCount,
+        s.DistributorCount AS sfaDistributorCount,
+        IF(d.DistributorCount = s.DistributorCount,'MATCH','MISMATCH') AS distributorMatch,
+
+        d.BeatCount AS beatCount,
+        s.BeatCount AS sfaBeatCount,
+        IF(d.BeatCount = s.BeatCount,'MATCH','MISMATCH') AS beatMatch,
+        s.BeatAvailable AS beatAvailable,
+
+        d.TodaysBeatCount AS todaysBeatCount,
+        s.TodaysBeatCount AS sfaTodaysBeatCount,
+        IF(d.TodaysBeatCount = s.TodaysBeatCount,'MATCH','MISMATCH') AS todaysBeatMatch,
+        s.todaysBeatAvailable AS todaysBeatAvailable,
+
+        d.CustomerCount AS customerCount,
+        s.CustomerCount AS sfaCustomerCount,
+        IF(d.CustomerCount = s.CustomerCount,'MATCH','MISMATCH') AS customerMatch,
+        s.customerAvailable AS customerAvailable,
+
+        d.iStoreDashboardCount AS iStoreDashboardCount,
+        s.iStoreDashboardCount AS sfaIStoreDashboardCount,
+        IF(d.iStoreDashboardCount = s.iStoreDashboardCount,'MATCH','MISMATCH') AS iStoreDashboardMatch,
+        s.iStoreDashboardAvailable AS iStoreDashboardAvailable,
+
+        d.iStoreCustomerCount AS iStoreCustomerCount,
+        s.iStoreCustomerCount AS sfaIStoreCustomerCount,
+        IF(d.iStoreCustomerCount = s.iStoreCustomerCount,'MATCH','MISMATCH') AS iStoreCustomerMatch,
+        s.iStoreCustomerAvailable AS iStoreCustomerAvailable,
+
+        d.ProductCount AS productCount,
+        s.ProductCount AS sfaProductCount,
+        IF(d.ProductCount = s.ProductCount,'MATCH','MISMATCH') AS productMatch,
+        s.productAvailable AS productAvailable
+
+        FROM DMS_SalesmanCountReport d
+        LEFT JOIN sfa_salesmancountreport s
+        ON d.SalesmanCode = s.SalesmanCode;
+    </query>
+
+
+    <query name="SELECT_SFA_SALESMAN_WISE_CUSTOMER">
+        SELECT
+        CmpCode,
+        CONCAT('D', DistrCode) AS DistrCode,
+        CONCAT('S', distrsalesmanCode) AS SalesmanCode,
+        CONCAT('R', RouteCode) AS RouteCode,
+        COUNT(distinct CustomerCode) AS customerCount
+        FROM customer where isActive='Y'
+        GROUP BY DistrCode , DistrSalesmanCode , RouteCode
+    </query>
+    <query name="SELECT_SFA_SALESMAN_WISE_CUSTOMER_TEMP">
+        select * from dms_salesmanwisecustomers;
+    </query>
+    <query name="DEL_SFA_SALESMAN_WISE_CUSTOMER">
+        delete from sfa_salesmanwisecustomers where cmpcode=:cmpCode;
+    </query>
+    <query name="INSERT_SFA_SALESMAN_WISE_CUSTOMER">
+        INSERT INTO sfa_salesmanwisecustomers
+        (cmpcode,DistrCode,SalesmanCode, RouteCode,customerCount)
+        VALUES
+        (:cmpCode,:distrCode,:salesmanCode, :routeCode, :customerCount)
+        ON DUPLICATE KEY UPDATE
+        customerCount = VALUES(customerCount);
+    </query>
+
+    <query name="SELECT_DMS_SFA_SALESMAN_WISE_CUSTOMER_RECONCILIATION">
+        select d.cmpcode as cmpCode,d.distrCode,d.salesmanCode,d.routeCode,d.customerCount, s.customerCount sfaCustomerCount,
+        IF(s.customerCount >= d.customerCount,'MATCH','MISMATCH') AS customerCountMatch
+        FROM dms_salesmanwisecustomers d
+        LEFT JOIN sfa_salesmanwisecustomers s
+        ON d.cmpcode = s.cmpcode and d.DistrCode = s.DistrCode and d.SalesmanCode = s.SalesmanCode and d.RouteCode = s.RouteCode;
+    </query>
+
+    <query name="CALL_INSERT_DMS_SALESMAN_MASTER_COUNT">
+        call Proc_AutoMailer_SalesmanCount();
+    </query>
+    <query name="CALL_INSERT_DMS_SALESMAN_WISE_CUSTOMER">
+        call Proc_SalesmanRouteWiseCustomerCount();
+    </query>
+    <query name="CALL_INSERT_Diff_DMS_SALESMAN_WISE_CUSTOMER">
+        call Proc_SalesmanRouteWiseCustomerDiff();
+    </query>
+    <query name="CALL_RegionDayWiseTeritaryOrders">
+        call Proc_AutoMailer_RegionDayWiseTeritaryOrders();
+    </query>
+    <query name="CALL_RegionDayWiseSecondaryOrders">
+        call Proc_AutoMailer_RegionDayWiseSecondaryOrderCount();
+    </query>
+    <query name="CALL_RegionDayWiseSecondarySales">
+        call Proc_AutoMailer_RegionDayWiseSecondaryOrders();
+    </query>
+</queries>

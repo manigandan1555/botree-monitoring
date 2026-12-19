@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ADMIN-side SQL queries. Loaded by com.botree.admin.query.AdminQueryService
+  at startup from monitoring-admin/config/queries/.
+
+  Admin uses mostly JPA repositories, so this file is reserved for:
+    * dashboard aggregations that span many bt_* tables
+    * ad-hoc reports / CSV exports
+    * cross-client analytics the admin UI exposes
+
+  Agent queries DO NOT belong here — they live in monitoring-agent/config/queries/
+  and target the client's SFA/DMS/RNA databases.
+
+  Client-specific overrides:  queries-<CLIENT_CODE>.xml  (lower-case).
+-->
+<queries>
+
+    <!-- Open-alert count per client, last 24h. -->
+    <query>
+        <name>REPORT_OPEN_ALERTS_BY_CLIENT_24H</name>
+        <query>
+            SELECT c.id   AS client_id,
+                   c.code AS client_code,
+                   c.name AS client_name,
+                   COUNT(*) AS open_alerts
+              FROM bt_alert_event e
+              JOIN bt_client c ON c.id = e.client_id
+             WHERE e.status = 'OPEN'
+               AND e.created_at &gt; NOW() - INTERVAL 24 HOUR
+             GROUP BY c.id, c.code, c.name
+             ORDER BY open_alerts DESC
+        </query>
+    </query>
+
+    <!-- Noisiest categories in the last 7 days (helps tune rules). -->
+    <query>
+        <name>REPORT_TOP_NOISY_CATEGORIES_7D</name>
+        <query>
+            SELECT category,
+                   alert_type,
+                   COUNT(*) AS cnt
+              FROM bt_alert_event
+             WHERE created_at &gt; NOW() - INTERVAL 7 DAY
+             GROUP BY category, alert_type
+             ORDER BY cnt DESC
+             LIMIT 20
+        </query>
+    </query>
+
+    <!-- Mean time to resolution per client (minutes), last 30 days. -->
+    <query>
+        <name>REPORT_MTTR_BY_CLIENT_30D</name>
+        <query>
+            SELECT client_id,
+                   ROUND(AVG(TIMESTAMPDIFF(MINUTE, created_at, resolved_at)), 2) AS mttr_minutes,
+                   COUNT(*) AS resolved_count
+              FROM bt_alert_event
+             WHERE resolved_at IS NOT NULL
+               AND created_at &gt; NOW() - INTERVAL 30 DAY
+             GROUP BY client_id
+             ORDER BY mttr_minutes DESC
+        </query>
+    </query>
+
+    <!-- Active agent count per client (heartbeat in last 3 min). -->
+    <query>
+        <name>REPORT_ACTIVE_AGENTS_BY_CLIENT</name>
+        <query>
+            SELECT p.client_id,
+                   COUNT(*) AS up_agents
+              FROM bt_server s
+              JOIN bt_project p ON p.id = s.project_id
+             WHERE s.last_heartbeat &gt; NOW() - INTERVAL 3 MINUTE
+             GROUP BY p.client_id
+        </query>
+    </query>
+
+</queries>

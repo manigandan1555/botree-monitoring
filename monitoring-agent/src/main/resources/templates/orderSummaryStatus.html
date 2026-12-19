@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<style>
+.table-with-border {
+	border-collapse: collapse;
+	width: 75%;
+	border: 1px solid #dbe1e6;
+	font-size: 12px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.table-with-border th {
+	border: 1px solid #dbe1e6;
+	text-align: center;
+	padding: 8px 5px;
+	color: #546e7a;
+}
+
+.table-with-border td {
+	border: 1px solid #dbe1e6;
+	padding: 8px 5px;
+	color: #546e7a;
+}
+
+.table-with-border tr:nth-child(even) {
+	background-color: #f2f2f7;
+}
+
+.table-with-border tr:hover {
+	background-color: #f2f2f7;
+}
+
+.table-with-border tr.header {
+	background-color: #ffffff;
+}
+
+.table-with-border tbody tr {
+	border-top: 1px solid #d8dae2;
+}
+
+.right-align {
+	text-align: right;
+}
+</style>
+<title>SFA Order Status</title>
+</head>
+
+<body>
+	<p>Dear Team,</p>
+	<p>Please find the yesterday SFA order flow compare status below:</p>
+
+	<table class="table-with-border" style='width: 100%;'>
+		<tr class="header">
+			<th>Details</th>
+			<th>Order Booked in SFA</th>
+			<th>Order Received: DMS</th>
+			<th>Order Received: RNA</th>
+			<th>Order Received: RDF</th>
+		</tr>
+		<tr >
+			<td >Secondary Order Count</td>
+			<td th:text="${orderSummaryData.sfaSecondaryOrders}"></td>
+			<td th:text="${orderSummaryData.sumDistributorOrders}"></td>
+			<td th:text="${orderSummaryData.rnaSecondaryOrders}"></td>
+			<td th:text="${orderSummaryData.rdfSecondaryOrders}"></td>
+		</tr>
+		<tr >
+			<td >Territory Order Count</td>
+			<td th:text="${orderSummaryData.sfaTertiaryOrders}"></td>
+			<td th:text="${orderSummaryData.sumCustomerOrders}"></td>
+			<td th:text="${orderSummaryData.rnaTertiaryOrders}"></td>
+			<td th:text="${orderSummaryData.rdfTertiaryOrders}"></td>
+		</tr>
+		<tr >
+			<td >Asset Tracker Count</td>
+			<td th:text="${orderSummaryData.sfaAssetTrackerCount}"></td>
+			<td th:text="${orderSummaryData.assetTrackerCount}"></td>
+			<td th:text="${orderSummaryData.rnaAssetTracking}"></td>
+			<td th:text="${orderSummaryData.rdfAssetTracking}"></td>
+		</tr>
+	</table>
+
+	<p>
+		Thanks & Regards,<br />Dept. - IT ( HALEON )<br />
+		Data Source : Botree CSNG Database
+	</p>
+</body>
+
+</html>

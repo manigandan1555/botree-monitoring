@@ -1,0 +1,10 @@
+[Unit]
+Description=Heap-dump uploader for monitoring-agent@%i
+# Triggered via OnFailure= from monitoring-agent@%i.service
+
+[Service]
+Type=oneshot
+User=botree
+Group=botree
+EnvironmentFile=-/etc/botree/monitoring-agent/%i.env
+ExecStart=/opt/botree/monitoring-agent/scripts/upload-heapdump.sh %i

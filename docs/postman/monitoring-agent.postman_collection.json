@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "Monitoring Agent API (per-host ops)",
+    "description": "Ops endpoints exposed by the agent process. One agent per client host. No auth today — restrict at the network / reverse-proxy layer in prod.\n\nUse {{agentUrl}} to point at one host; swap the variable to test another.",
+    "_postman_id": "22222222-2222-2222-2222-222222222222",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "agentUrl", "value": "http://localhost:8080", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "01 — Health",
+      "item": [
+        {"name": "Version + build info", "request": {"method": "GET", "url": {"raw": "{{agentUrl}}/version", "host": ["{{agentUrl}}"], "path": ["version"]}}},
+        {"name": "Heap stats",            "request": {"method": "GET", "url": {"raw": "{{agentUrl}}/heap",    "host": ["{{agentUrl}}"], "path": ["heap"]}}}
+      ]
+    },
+
+    {
+      "name": "02 — Base per-module probes",
+      "item": [
+        {"name": "Run SFA probe",       "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/sfa",       "host": ["{{agentUrl}}"], "path": ["jobs", "sfa"]}}},
+        {"name": "Run DMS probe",       "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/dms",       "host": ["{{agentUrl}}"], "path": ["jobs", "dms"]}}},
+        {"name": "Run RNA probe",       "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/rna",       "host": ["{{agentUrl}}"], "path": ["jobs", "rna"]}}},
+        {"name": "Run DB health probe", "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/db-health", "host": ["{{agentUrl}}"], "path": ["jobs", "db-health"]}}},
+        {"name": "Run port-health probe","request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/ports",     "host": ["{{agentUrl}}"], "path": ["jobs", "ports"]}}}
+      ]
+    },
+
+    {
+      "name": "03 — DMS segregated jobs",
+      "item": [
+        {"name": "Failed DB jobs",       "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/dms/failed-jobs",       "host": ["{{agentUrl}}"], "path": ["jobs", "dms", "failed-jobs"]}}},
+        {"name": "Region tertiary orders","request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/dms/region-tertiary",   "host": ["{{agentUrl}}"], "path": ["jobs", "dms", "region-tertiary"]}}},
+        {"name": "Region secondary orders","request": {"method": "POST","url": {"raw": "{{agentUrl}}/jobs/dms/region-secondary",  "host": ["{{agentUrl}}"], "path": ["jobs", "dms", "region-secondary"]}}},
+        {"name": "DB processlist",       "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/dms/processlist",      "host": ["{{agentUrl}}"], "path": ["jobs", "dms", "processlist"]}}}
+      ]
+    },
+
+    {
+      "name": "04 — RNA segregated jobs",
+      "item": [
+        {"name": "Failed DB jobs", "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/rna/failed-jobs", "host": ["{{agentUrl}}"], "path": ["jobs", "rna", "failed-jobs"]}}}
+      ]
+    },
+
+    {
+      "name": "05 — Cross-module reconciliation",
+      "item": [
+        {"name": "PDA order count (SFA vs DMS)",                        "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/recon/pda-orders",                       "host": ["{{agentUrl}}"], "path": ["jobs", "recon", "pda-orders"]}}},
+        {"name": "Order count compare (SFA/DMS/RNA/RDF)",               "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/recon/order-compare",                    "host": ["{{agentUrl}}"], "path": ["jobs", "recon", "order-compare"]}}},
+        {"name": "Salesman master count (SFA vs DMS)",                  "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/recon/salesman-master",                  "host": ["{{agentUrl}}"], "path": ["jobs", "recon", "salesman-master"]}}},
+        {"name": "Salesman route-wise customers (SFA vs DMS)",          "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/recon/salesman-route-customers",         "host": ["{{agentUrl}}"], "path": ["jobs", "recon", "salesman-route-customers"]}}},
+        {"name": "Salesman route-wise customers missing (SFA vs DMS)",  "request": {"method": "POST", "url": {"raw": "{{agentUrl}}/jobs/recon/salesman-route-customers-missing", "host": ["{{agentUrl}}"], "path": ["jobs", "recon", "salesman-route-customers-missing"]}}}
+      ]
+    }
+  ]
+}

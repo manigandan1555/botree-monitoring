@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // packaged as a resource jar so agent/admin can both consume migrations
+}
+
+jar {
+    from('src/main/resources') {
+        include 'db/migration/**'
+    }
+}

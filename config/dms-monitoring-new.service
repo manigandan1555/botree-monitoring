@@ -1,0 +1,53 @@
+[Unit]
+Description=DMS Monitoring Alert Service
+Requires=network.target
+After=network.target
+
+# Run notifier + heap dump uploader on failure
+OnFailure=dms-monitoring-notify@%n.service dms-monitoring-heapdump@%n.service
+
+
+[Service]
+WorkingDirectory=/mnt/ebs1/Microservices/DMS_MONITORING
+
+EnvironmentFile=/etc/dms-monitoring.env
+User=root
+
+# Watchdog-enabled service
+Type=notify
+
+ExecStart=/usr/bin/java \
+  -Xms1g \
+  -Xmx2g \
+  -XX:+HeapDumpOnOutOfMemoryError \
+  -XX:HeapDumpPath=/mnt/ebs1/Microservices/DMS_MONITORING/heapdumps \
+  -XX:+ExitOnOutOfMemoryError \
+  -Dserver.port=2070 \
+  -Dlogging.file.name=/mnt/ebs1/Microservices/DMS_MONITORING/applog.log \
+  -jar /mnt/ebs1/Microservices/DMS_MONITORING/monitoring-alerts-service-0.0.1.jar \
+  --spring.config.location=/mnt/ebs1/Microservices/DMS_MONITORING/config/application-zydus.properties
+
+# Restart behavior
+Restart=on-failure
+RestartSec=240
+
+# Watchdog (hang / deadlock detection)
+WatchdogSec=30
+TimeoutStartSec=120
+TimeoutStopSec=20
+
+KillSignal=SIGTERM
+
+# Notifications (best-effort)
+ExecStartPost=/usr/local/bin/teams-notify.sh "DMS Monitoring Alert Service" "started" "$TEAMS_WEBHOOK"
+ExecStopPost=/usr/local/bin/teams-notify.sh "DMS Monitoring Alert Service" "stopped" "$TEAMS_WEBHOOK"
+ExecReload=/usr/local/bin/teams-notify.sh "DMS Monitoring Alert Service" "reloaded" "$TEAMS_WEBHOOK"
+
+LimitNOFILE=65536
+
+StandardOutput=journal
+StandardError=journal
+
+
+[Install]
+WantedBy=multi-user.target

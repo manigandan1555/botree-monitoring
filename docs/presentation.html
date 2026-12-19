@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring Platform — Project Overview</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+    :root {
+        --bg: #0f172a;
+        --panel: #1e293b;
+        --panel-2: #273349;
+        --fg: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-2: #a78bfa;
+        --green: #34d399;
+        --amber: #fbbf24;
+        --red: #f87171;
+        --code-bg: #0b1220;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                 line-height: 1.55; }
+    header {
+        position: sticky; top: 0; z-index: 10;
+        background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--panel-2); padding: 10px 24px;
+        display: flex; align-items: center; gap: 16px;
+    }
+    header .brand { font-weight: 700; font-size: 18px; letter-spacing: 0.2px; }
+    header .brand .dot { color: var(--accent); }
+    header nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+    header nav a {
+        color: var(--muted); text-decoration: none; padding: 6px 10px;
+        border-radius: 6px; font-size: 13px;
+    }
+    header nav a:hover { color: var(--fg); background: var(--panel-2); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 80px; }
+
+    section { scroll-margin-top: 70px; margin: 56px 0; }
+    section > h2 {
+        font-size: 28px; margin: 0 0 6px; color: var(--fg);
+        display: flex; align-items: baseline; gap: 10px;
+    }
+    section > h2 .num {
+        color: var(--accent); font-variant-numeric: tabular-nums;
+        font-size: 15px; font-weight: 600;
+    }
+    section > p.lede { color: var(--muted); font-size: 15px; margin: 0 0 22px; max-width: 850px; }
+
+    .hero {
+        padding: 48px 32px; border-radius: 14px; margin-top: 10px;
+        background: linear-gradient(135deg, #1e293b 0%, #0b1220 100%);
+        border: 1px solid var(--panel-2);
+    }
+    .hero h1 {
+        font-size: 44px; margin: 0 0 10px; line-height: 1.15;
+        background: linear-gradient(90deg, #38bdf8, #a78bfa);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .hero .sub { color: var(--muted); font-size: 18px; max-width: 760px; }
+    .hero .tags { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero .tags span {
+        background: var(--panel-2); border: 1px solid #334155; color: var(--muted);
+        padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    }
+
+    .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card {
+        background: var(--panel); border: 1px solid var(--panel-2);
+        border-radius: 10px; padding: 18px;
+    }
+    .card h4 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
+    .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .card .big { font-size: 24px; color: var(--fg); font-weight: 600; margin-bottom: 4px; }
+
+    .diagram {
+        background: var(--panel); border: 1px solid var(--panel-2);
+        border-radius: 10px; padding: 20px; overflow-x: auto;
+    }
+    .diagram .mermaid { background: transparent !important; }
+
+    .split { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; align-items: start; }
+    @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+
+    .list-plain { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .list-plain li { margin: 6px 0; }
+    .list-plain code, p code, td code {
+        background: var(--code-bg); border: 1px solid #1f2937;
+        padding: 1px 6px; border-radius: 4px; font-size: 12.5px;
+        color: #a7f3d0;
+    }
+
+    pre {
+        background: var(--code-bg); border: 1px solid #1f2937; border-radius: 8px;
+        padding: 14px 16px; overflow-x: auto; font-size: 12.5px; color: #e2e8f0;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--panel-2); vertical-align: top; }
+    th { color: var(--accent); font-weight: 600; background: #182239; }
+    tr:last-child td { border-bottom: none; }
+
+    .pill {
+        display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+        padding: 3px 8px; border-radius: 999px; text-transform: uppercase;
+    }
+    .pill.green { background: #064e3b; color: var(--green); }
+    .pill.amber { background: #78350f; color: var(--amber); }
+    .pill.red   { background: #7f1d1d; color: var(--red); }
+    .pill.blue  { background: #0c4a6e; color: var(--accent); }
+
+    .flow-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; margin: 10px 0 0; }
+    .flow-step {
+        flex: 1 1 180px; background: var(--panel); border: 1px solid var(--panel-2);
+        border-radius: 8px; padding: 12px 14px; font-size: 13px; position: relative;
+    }
+    .flow-step .step-num {
+        position: absolute; top: -10px; left: -10px; width: 22px; height: 22px;
+        background: var(--accent); color: #0b1220; border-radius: 50%; display: flex;
+        align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    }
+    .flow-step .step-title { font-weight: 600; color: var(--fg); margin-bottom: 4px; }
+    .flow-step .step-body { color: var(--muted); font-size: 12.5px; }
+
+    .callout {
+        background: linear-gradient(180deg, rgba(56,189,248,0.07), rgba(167,139,250,0.05));
+        border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 6px;
+        margin-top: 16px; font-size: 14px; color: var(--muted);
+    }
+    .callout strong { color: var(--fg); }
+
+    footer {
+        text-align: center; padding: 30px 20px; color: var(--muted); font-size: 12.5px;
+        border-top: 1px solid var(--panel-2); margin-top: 60px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="brand"><span class="dot">●</span> Monitoring Platform</div>
+    <nav>
+        <a href="#overview">Overview</a>
+        <a href="#topology">Topology</a>
+        <a href="#modules">Modules</a>
+        <a href="#data">Data model</a>
+        <a href="#security">Security</a>
+        <a href="#alerts">Alerts</a>
+        <a href="#subs">Subscriptions</a>
+        <a href="#deploy">Deploy</a>
+        <a href="#tenant">Haleon demo</a>
+        <a href="#next">Next steps</a>
+    </nav>
+</header>
+
+<div class="wrap">
+
+<section class="hero" id="overview">
+    <h1>Centralised DB &amp; application monitoring for every client, every server.</h1>
+    <p class="sub">
+        A lightweight Java agent on every client server probes SFA / DMS / RNA databases and
+        reports to one central admin. Alerts fan out to the right people over Teams, Email, FCM
+        and WhatsApp — filtered per employee, with multi-level escalation.
+    </p>
+    <div class="tags">
+        <span>Spring Boot 3.3.9</span>
+        <span>Java 17</span>
+        <span>MySQL 8</span>
+        <span>Flyway V1–V8</span>
+        <span>JWT + refresh</span>
+        <span>Permission-based @PreAuthorize</span>
+        <span>systemd, no containers</span>
+        <span>Firebase FCM</span>
+    </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="why">
+    <h2><span class="num">01</span>Why it exists</h2>
+    <p class="lede">
+        One platform where any Botree employee can see any client's health, get paged
+        for just the things they care about, and where tech leads can configure it all
+        centrally without touching each client's infra.
+    </p>
+    <div class="cards">
+        <div class="card">
+            <div class="big">1</div>
+            <h4>Centralise</h4>
+            <p>Single admin DB for all clients' metrics, alerts, config, users.</p>
+        </div>
+        <div class="card">
+            <div class="big">N</div>
+            <h4>Decentralise probes</h4>
+            <p>One thin agent per client server — isolated networks, zero shared creds.</p>
+        </div>
+        <div class="card">
+            <div class="big">5</div>
+            <h4>Alert channels</h4>
+            <p>Teams · Email · FCM · WhatsApp · Prometheus scrape.</p>
+        </div>
+        <div class="card">
+            <div class="big">0</div>
+            <h4>Credentials in admin</h4>
+            <p>Client DB passwords never leave the agent host. Admin only knows which modules are enabled.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="topology">
+    <h2><span class="num">02</span>Topology</h2>
+    <p class="lede">
+        Three roles: client-side agents, one central admin, the mobile / web consumer.
+    </p>
+    <div class="diagram">
+        <div class="mermaid">
+flowchart LR
+    subgraph CLIENT_A[Client A — e.g. Haleon]
+        AGA1[agent<br/>SFA_DB]
+        AGA2[agent<br/>SFA_APP]
+        AGA3[agent<br/>DMS_DB]
+        DBA[(Client A<br/>DBs)]
+        AGA1 -. probe .-> DBA
+        AGA2 -. probe .-> DBA
+        AGA3 -. probe .-> DBA
+    end
+    subgraph CLIENT_B[Client B]
+        AGB1[agent<br/>APP]
+        AGB2[agent<br/>INTEGRATION]
+        DBB[(Client B DBs)]
+        AGB1 -. probe .-> DBB
+        AGB2 -. probe .-> DBB
+    end
+    subgraph CENTRAL[Central — our infra]
+        ADM[monitoring-admin]
+        MDB[(shared bt_* DB)]
+        FCM[Firebase FCM]
+        ADM <--> MDB
+        ADM --> FCM
+    end
+    MOB[Mobile app]
+    MAIL[Office365 / SMTP]
+    TEAMS[MS Teams]
+    WA[WhatsApp / Twilio]
+    AGA1 -- HTTPS alerts --> ADM
+    AGA2 -- HTTPS alerts --> ADM
+    AGA3 -- HTTPS alerts --> ADM
+    AGB1 -- HTTPS alerts --> ADM
+    AGB2 -- HTTPS alerts --> ADM
+    AGA1 -- Teams/Email/WhatsApp<br/>admin-held configs --> MAIL
+    AGA1 --> TEAMS
+    AGA1 --> WA
+    FCM --> MOB
+    MOB -- JWT API --> ADM
+        </div>
+    </div>
+    <div class="callout">
+        <strong>Key rule:</strong> every piece of config that an agent needs — channel webhooks,
+        SMTP passwords, alert rules, escalation ladders — lives centrally in the admin DB and is
+        pulled by the agent on bootstrap + every 60s. Rotating a secret only happens in one place.
+    </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="modules">
+    <h2><span class="num">03</span>Gradle modules</h2>
+    <p class="lede">Four modules with clean boundaries.</p>
+    <div class="diagram">
+        <div class="mermaid">
+flowchart TB
+    COMMON[monitoring-common<br/>enums + XML query loader]
+    SCHEMA[shared-schema<br/>Flyway V1..V8]
+    AGENT[monitoring-agent<br/>per-host]
+    ADMIN[monitoring-admin<br/>central]
+    AGENT --> COMMON
+    ADMIN --> COMMON
+    ADMIN -. packages migrations .-> SCHEMA
+    AGENT -. reads migrated schema .-> SCHEMA
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Module</th><th>Role</th><th>Deploys as</th></tr></thead>
+        <tbody>
+            <tr><td><code>monitoring-common</code></td><td>Shared enums &amp; XML query loader</td><td>library jar</td></tr>
+            <tr><td><code>shared-schema</code></td><td>Flyway migrations V1..V8</td><td>resource jar</td></tr>
+            <tr><td><code>monitoring-agent</code></td><td>Probes, channels, dispatcher, config-sync</td><td>systemd per host</td></tr>
+            <tr><td><code>monitoring-admin</code></td><td>REST API, security, FCM, escalation, fan-out</td><td>systemd central</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ===================================================================== -->
+<section id="data">
+    <h2><span class="num">04</span>Data model</h2>
+    <p class="lede">
+        All tables prefixed <code>bt_</code>. Config tables auto-track
+        <code>created_at</code>&nbsp;/&nbsp;<code>updated_at</code>.
+    </p>
+    <div class="diagram">
+        <div class="mermaid">
+erDiagram
+    bt_client ||--o{ bt_project : owns
+    bt_project ||--o{ bt_app_module : "SFA/DMS/RNA toggles"
+    bt_project ||--o{ bt_server : hosts
+    bt_server ||--o{ bt_alert_event : raises
+    bt_alert_event ||--o{ bt_alert_delivery : "delivery log"
+    bt_alert_event }o--|| bt_alert_rule : matched
+    bt_alert_rule }o--|| bt_escalation_group : "escalates to"
+    bt_escalation_group ||--o{ bt_escalation_member : "L1..Ln"
+    bt_escalation_member }o--|| bt_app_user : notifies
+    bt_escalation_member }o--|| bt_user_group : "notify-all"
+    bt_user_group ||--o{ bt_user_group_member : contains
+    bt_app_user ||--o{ bt_user_role : "global roles"
+    bt_app_user ||--o{ bt_user_client_access : "blanket access"
+    bt_app_user ||--o{ bt_user_project_access : "project access"
+    bt_app_user ||--o{ bt_fcm_device : devices
+    bt_app_user ||--o{ bt_notification_subscription : "fan-out filters"
+    bt_role ||--o{ bt_role_permission : grants
+    bt_client ||--o{ bt_alert_channel_config : "channel configs"
+        </div>
+    </div>
+    <div class="cards" style="margin-top:16px">
+        <div class="card"><h4>26 tables</h4><p>Config + events + audit. All prefixed <code>bt_</code>.</p></div>
+        <div class="card"><h4>8 migrations</h4><p>V1 core → V8 subscriptions. Idempotent.</p></div>
+        <div class="card"><h4>0 creds in admin</h4><p>Client DB passwords stay on the agent host.</p></div>
+    </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="security">
+    <h2><span class="num">05</span>Security model</h2>
+    <p class="lede">
+        Two orthogonal gates on every request: <strong>what can I do</strong> (permissions)
+        and <strong>whose data can I see</strong> (data scope).
+    </p>
+    <div class="split">
+        <div>
+            <h4 style="color:var(--accent);margin:0 0 6px">Request pipeline</h4>
+            <div class="diagram">
+                <div class="mermaid">
+flowchart LR
+    LRL[LoginRateLimit<br/>Bucket4j] --> AK[AgentKeyFilter<br/>X-Agent-Id + X-Agent-Key]
+    AK --> JWT[JwtAuthFilter<br/>+ TokenVersionCache]
+    JWT --> SC[SecurityConfig<br/>deny by default]
+    SC --> CTRL[@PreAuthorize<br/>@perm.has CODE]
+                </div>
+            </div>
+        </div>
+        <div>
+            <h4 style="color:var(--accent);margin:0 0 6px">Permissions, not roles</h4>
+            <pre>@PreAuthorize("@perm.has('CLIENT_MANAGE')")
+public Client create(@RequestBody Client c) { … }</pre>
+            <ul class="list-plain">
+                <li><code>bt_role_permission</code> is the editable mapping.</li>
+                <li>Adding a new feature = <code>INSERT bt_permission</code> + annotate the endpoint.</li>
+                <li><code>token_version</code> on the user allows instant revoke (TTL 30s).</li>
+                <li>Per-IP login rate-limit via Bucket4j (5/min default).</li>
+            </ul>
+        </div>
+    </div>
+    <h4 style="color:var(--accent);margin:24px 0 6px">Role catalogue</h4>
+    <table>
+        <thead><tr><th>Role</th><th>see_all_clients</th><th>Typical perms</th></tr></thead>
+        <tbody>
+            <tr><td>ADMIN</td><td><span class="pill green">yes</span></td><td>all</td></tr>
+            <tr><td>TECH_HEAD</td><td><span class="pill green">yes</span></td><td>all except ROLE_MANAGE</td></tr>
+            <tr><td>ARCHITECT / VP</td><td><span class="pill green">yes</span></td><td>view all + ack/resolve</td></tr>
+            <tr><td>PROJECT_HEAD</td><td><span class="pill amber">no</span></td><td>manage subs/escalations/rules for own projects</td></tr>
+            <tr><td>MANAGER</td><td><span class="pill amber">no</span></td><td>own clients' alert config</td></tr>
+            <tr><td>DEV</td><td><span class="pill amber">no</span></td><td>view + ack own clients' alerts</td></tr>
+            <tr><td>VIEWER</td><td><span class="pill amber">no</span></td><td>summary only</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ===================================================================== -->
+<section id="alerts">
+    <h2><span class="num">06</span>Alert lifecycle</h2>
+    <p class="lede">
+        Agent probes → sends Teams/Email locally → POSTs to admin → admin dedups,
+        persists, fans out to subscribers, kicks off the escalation ladder.
+    </p>
+    <div class="flow-row">
+        <div class="flow-step"><span class="step-num">1</span>
+            <div class="step-title">Probe</div>
+            <div class="step-body">Monitor runs @Scheduled; queries target DB.</div></div>
+        <div class="flow-step"><span class="step-num">2</span>
+            <div class="step-title">Enrich</div>
+            <div class="step-body">Dispatcher adds clientId, serverRole, dedupKey, UUID.</div></div>
+        <div class="flow-step"><span class="step-num">3</span>
+            <div class="step-title">Local send</div>
+            <div class="step-body">Teams / Email / WhatsApp via admin-held configs.</div></div>
+        <div class="flow-step"><span class="step-num">4</span>
+            <div class="step-title">POST to admin</div>
+            <div class="step-body"><code>/api/internal/ingest/alerts</code> with X-Agent-Key.</div></div>
+        <div class="flow-step"><span class="step-num">5</span>
+            <div class="step-title">Dedup</div>
+            <div class="step-body">OPEN with same key inside window → return existing.</div></div>
+        <div class="flow-step"><span class="step-num">6</span>
+            <div class="step-title">Fan-out + escalate</div>
+            <div class="step-body">FCM to matching subs + ladder scheduler ticks.</div></div>
+    </div>
+
+    <div class="diagram" style="margin-top:22px">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant AG as Agent
+    participant TC as Teams
+    participant EC as Email
+    participant AD as Admin
+    participant FA as Fan-out
+    participant ES as Escalation
+    participant FCM as FCM
+    AG->>TC: send (webhook from admin cfg)
+    AG->>EC: send (SMTP from admin cfg)
+    AG->>AD: POST /api/internal/ingest/alerts
+    AD->>AD: dedup + correlate + persist
+    par
+      AD->>FA: fan-out subscriptions
+      FA->>FCM: FCM to matching users
+    and
+      AD->>ES: arm escalation ladder
+    end
+    loop every minute
+      ES->>ES: next level if delay elapsed
+      ES->>FCM: FCM to level members (expand groups)
+    end
+        </div>
+    </div>
+
+    <h4 style="color:var(--accent);margin:28px 0 6px">Channel ownership</h4>
+    <table>
+        <thead><tr><th>Channel</th><th>Who sends</th><th>Config source</th></tr></thead>
+        <tbody>
+            <tr><td>TEAMS</td><td><span class="pill blue">agent</span></td><td><code>bt_alert_channel_config.webhookUrl</code></td></tr>
+            <tr><td>EMAIL</td><td><span class="pill blue">agent</span></td><td><code>config_json.smtp.*</code> + to/cc/from</td></tr>
+            <tr><td>WHATSAPP</td><td><span class="pill blue">agent</span></td><td><code>config_json.{accountSid,authToken,from,to[]}</code></td></tr>
+            <tr><td>FCM</td><td><span class="pill blue">admin</span></td><td><code>bt_fcm_device</code> + firebase JSON</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ===================================================================== -->
+<section id="subs">
+    <h2><span class="num">07</span>Per-employee notification subscriptions</h2>
+    <p class="lede">
+        Everyone opts in to exactly the alerts they care about. A subscription is a filter;
+        NULL on any column = wildcard.
+    </p>
+    <table>
+        <thead><tr><th>Who</th><th>Filter row</th><th>Result</th></tr></thead>
+        <tbody>
+            <tr><td>VP Rohan</td>
+                <td><code>alert_type = CRITICAL</code></td>
+                <td>Every CRITICAL alert, any client</td></tr>
+            <tr><td>DBA Karthik</td>
+                <td><code>client_id = 1, server_role = SFA_DB, category = DB_SLOWNESS</code></td>
+                <td>Haleon SFA_DB slowness only</td></tr>
+            <tr><td>Dev Arjun</td>
+                <td><code>project_id = 7, server_role = SFA_APP</code>
+                    + quiet 22:00–06:00</td>
+                <td>SFA_APP alerts in Haleon SFA project, no night pages</td></tr>
+            <tr><td>Oncall Meera</td>
+                <td><code>server_id = 19</code></td>
+                <td>Everything from one specific server</td></tr>
+        </tbody>
+    </table>
+    <div class="callout">
+        <strong>Permission:</strong> only ADMIN / TECH_HEAD / PROJECT_HEAD can create or edit subs
+        (perm <code>SUBSCRIPTION_MANAGE</code>). Every employee can view + toggle their own via
+        <code>GET /api/subscriptions/mine</code>.
+    </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="scope">
+    <h2><span class="num">08</span>Data scope — multi-project employees</h2>
+    <p class="lede">
+        One employee can be mapped to many projects across many clients. Dashboards
+        aggregate by default; filters narrow.
+    </p>
+    <table>
+        <thead><tr>
+            <th>Caller selects</th><th>Returned alerts / metrics</th>
+        </tr></thead>
+        <tbody>
+            <tr><td><em>nothing</em></td>
+                <td>Union across every mapped client + project</td></tr>
+            <tr><td><code>?clientId=A</code></td>
+                <td>Only client A — all of A's projects the caller can see</td></tr>
+            <tr><td><code>?clientId=A&amp;projectId=P1</code></td>
+                <td>Only P1 (rejects mismatched client/project)</td></tr>
+            <tr><td><code>?projectId=P1</code></td>
+                <td>Only P1 — client inferred</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ===================================================================== -->
+<section id="deploy">
+    <h2><span class="num">09</span>Deployment — plain systemd</h2>
+    <p class="lede">No containers. One jar per service, env file per instance, systemctl manages everything.</p>
+    <div class="diagram">
+        <div class="mermaid">
+flowchart LR
+    REPO[(git)] --> BUILD["./gradlew build"]
+    BUILD --> JA[monitoring-admin.jar]
+    BUILD --> JG[monitoring-agent.jar]
+    JA --> IA[install-admin.sh<br/>sudo]
+    JG --> IG[install-agent.sh haleon<br/>install-agent.sh zydus]
+    IA --> SA[systemctl enable --now<br/>monitoring-admin.service]
+    IG --> SG["systemctl enable --now<br/>monitoring-agent@haleon"]
+        </div>
+    </div>
+    <div class="cards">
+        <div class="card">
+            <h4>Admin</h4>
+            <p>One instance per env. ~1GB RAM. Owns FCM + shared DB. Serves REST + mobile.</p>
+        </div>
+        <div class="card">
+            <h4>Agent</h4>
+            <p>Templated systemd unit (<code>monitoring-agent@&lt;instance&gt;</code>).
+               ~192MB RAM. One per client server.</p>
+        </div>
+        <div class="card">
+            <h4>Rotate secrets</h4>
+            <p><code>rotate-agent-key.sh</code> calls admin, updates env, restarts unit.
+               SMTP / Teams / Twilio creds rotate in the admin DB once.</p>
+        </div>
+        <div class="card">
+            <h4>Query overrides</h4>
+            <p><code>config/&lt;service&gt;/queries/overrides/&lt;company&gt;/*.xml</code>.
+               Folder-per-company; any number of files per company.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="tenant">
+    <h2><span class="num">10</span>Haleon — end-to-end sample</h2>
+    <p class="lede">
+        Code <code>H001</code>. Loaded by <code>docs/sample-data-haleon.sql</code> to light
+        up every screen on a fresh install.
+    </p>
+    <div class="split">
+        <div>
+            <h4 style="color:var(--accent);margin:0 0 6px">What's seeded</h4>
+            <ul class="list-plain">
+                <li>1 client · 2 projects (<code>H001_SFA</code>, <code>H001_DMS</code>) · no RNA.</li>
+                <li>7 servers across SFA_DB, DB_SLAVE, 2× SFA_APP, INTEGRATION, DMS_DB, DMS_APP.</li>
+                <li>6 employees (VP, Tech Head, Project Head, DBA, 2 devs) + 2 user groups.</li>
+                <li>Escalation ladder <code>HALEON_ONCALL</code> — L1 DBA group (0m), L2 Project Head (+15m), L3 VP (+45m, quiet 22-07).</li>
+                <li>Teams webhook + SMTP + 4 subscriptions.</li>
+                <li>One OPEN critical DB_SLOWNESS alert + its delivery rows.</li>
+            </ul>
+        </div>
+        <div>
+            <h4 style="color:var(--accent);margin:0 0 6px">Example subscription (VP)</h4>
+<pre>INSERT INTO bt_notification_subscription
+  (user_id, name, enabled, alert_type, channels)
+  SELECT u.id, 'All CRITICAL', 1, 'CRITICAL', 'FCM,EMAIL'
+    FROM bt_app_user u WHERE u.username = 'rohan.vp';</pre>
+            <h4 style="color:var(--accent);margin:18px 0 6px">Agent env for one host</h4>
+<pre>AGENT_ID=h001-sfa-db-01
+CLIENT_CODE=H001
+PROJECT_CODE=H001_SFA
+SERVER_ROLE=SFA_DB
+MODULE_TYPE=SFA
+ADMIN_BASE_URL=https://admin.monitoring.internal
+ADMIN_AGENT_KEY=rotated-via-script
+SFA_DB_URL=jdbc:mysql://sfa-db.haleon/sfa
+SFA_DB_USER=sfa_ro
+SFA_DB_PASS=…</pre>
+        </div>
+    </div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="next">
+    <h2><span class="num">11</span>What's next</h2>
+    <p class="lede">Flagged gaps to decide on before launch.</p>
+    <table>
+        <thead><tr><th>Status</th><th>Item</th><th>Effort</th></tr></thead>
+        <tbody>
+            <tr><td><span class="pill amber">open</span></td>
+                <td>Teams/Email delivery from admin fan-out (currently FCM only)</td><td>small</td></tr>
+            <tr><td><span class="pill amber">open</span></td>
+                <td>Scope <code>PROJECT_HEAD</code> subscription edits to own projects</td><td>trivial</td></tr>
+            <tr><td><span class="pill amber">open</span></td>
+                <td>Alert-rule filtering by <code>server_role</code> (DB_LOCK → DB_* only)</td><td>small</td></tr>
+            <tr><td><span class="pill amber">open</span></td>
+                <td>One server monitoring many projects (join table)</td><td>medium</td></tr>
+            <tr><td><span class="pill red">todo</span></td>
+                <td>Agent integration tests (Testcontainers)</td><td>medium</td></tr>
+            <tr><td><span class="pill red">todo</span></td>
+                <td>Mobile app</td><td>separate project</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ===================================================================== -->
+<section id="docs">
+    <h2><span class="num">12</span>Where to go deeper</h2>
+    <div class="cards">
+        <div class="card"><h4>architecture.md</h4>
+            <p>Full topology + ER diagram + 9 Mermaid diagrams.</p></div>
+        <div class="card"><h4>flow-diagrams.md</h4>
+            <p>12 sequence diagrams — login, ack, escalation, webhook, retention.</p></div>
+        <div class="card"><h4>tech-document.md</h4>
+            <p>20-section tech reference incl. full REST API + config table.</p></div>
+        <div class="card"><h4>deploy/README.md</h4>
+            <p>Ops guide — install, rotate, service wrapper.</p></div>
+        <div class="card"><h4>ddl.sql / dml.sql</h4>
+            <p>Final schema + seeds.</p></div>
+        <div class="card"><h4>sample-data-haleon.sql</h4>
+            <p>Complete tenant demo.</p></div>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    Monitoring Platform · built by Botree · rendered from
+    <a href="architecture.md">architecture.md</a> ·
+    <a href="flow-diagrams.md">flow-diagrams.md</a> ·
+    <a href="tech-document.md">tech-document.md</a>
+</footer>
+
+<script>
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'dark',
+        themeVariables: {
+            darkMode: true,
+            background: '#1e293b',
+            primaryColor: '#334155',
+            primaryBorderColor: '#64748b',
+            primaryTextColor: '#e2e8f0',
+            lineColor: '#94a3b8',
+            secondaryColor: '#273349',
+            tertiaryColor: '#1e293b'
+        },
+        flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+        sequence:  { useMaxWidth: true, mirrorActors: false, messageAlign: 'left' },
+        er:        { useMaxWidth: true }
+    });
+
+    // smooth scroll + active-section highlighting
+    document.querySelectorAll('nav a').forEach(a => {
+        a.addEventListener('click', e => {
+            e.preventDefault();
+            document.querySelector(a.getAttribute('href'))
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+</script>
+
+</body>
+</html>

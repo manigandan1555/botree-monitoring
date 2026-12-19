@@ -116,9 +116,24 @@ public class AlertEventController {
                 before, alertType, status, module, since, until,
                 PageRequest.of(0, capped));
 
+        List<Map<String, Object>> enriched = enrich(items, s.getUserId());
+        Long nextCursor = items.size() == capped ? items.get(items.size() - 1).getId() : null;
+        Map<String, Object> out = new HashMap<>();
+        out.put("items", enriched);
+        out.put("nextCursor", nextCursor);
+        out.put("hasMore", nextCursor != null);
+        return out;
+    }
+
+    /**
+     * Shared enrichment used by {@link #feed} and {@link #getOne}. Bulk-safe:
+     * works with a singleton list as well as a full page.
+     */
+    private List<Map<String, Object>> enrich(List<AlertEvent> items, Long viewerUserId) {
+        if (items.isEmpty()) return List.of();
+
         List<Long> ids = items.stream().map(AlertEvent::getId).toList();
-        Set<Long> readIds = ids.isEmpty() ? Set.of()
-                : reads.findReadAlertIds(s.getUserId(), ids);
+        Set<Long> readIds = reads.findReadAlertIds(viewerUserId, ids);
 
         var clientRows = clients.findAllById(
                 items.stream().map(AlertEvent::getClientId).filter(java.util.Objects::nonNull).distinct().toList());
@@ -136,20 +151,23 @@ public class AlertEventController {
                 .filter(p -> p.getLogoUrl() != null && !p.getLogoUrl().isBlank())
                 .collect(Collectors.toMap(p -> p.getId(), p -> p.getLogoUrl()));
 
-        Map<Long, String> userNames = users.findAllById(
-                items.stream().map(AlertEvent::getAssignedTo).filter(java.util.Objects::nonNull).distinct().toList()
-        ).stream().collect(Collectors.toMap(u -> u.getId(),
+        var userRows = users.findAllById(
+                items.stream().map(AlertEvent::getAssignedTo).filter(java.util.Objects::nonNull).distinct().toList());
+        Map<Long, String> userNames  = userRows.stream().collect(Collectors.toMap(u -> u.getId(),
                 u -> u.getFullName() == null ? u.getUsername() : u.getFullName()));
+        Map<Long, String> userPhones = userRows.stream()
+                .filter(u -> u.getPhone() != null && !u.getPhone().isBlank())
+                .collect(Collectors.toMap(u -> u.getId(), u -> u.getPhone()));
+        Map<Long, String> userEmails = userRows.stream()
+                .filter(u -> u.getEmail() != null && !u.getEmail().isBlank())
+                .collect(Collectors.toMap(u -> u.getId(), u -> u.getEmail()));
 
-        // One bulk count query per page; alerts with no comments just get 0.
         Map<Long, Long> commentCounts = new HashMap<>();
-        if (!ids.isEmpty()) {
-            for (Object[] row : commentRepo.countNotDeletedGroupByAlertId(ids)) {
-                commentCounts.put((Long) row[0], (Long) row[1]);
-            }
+        for (Object[] row : commentRepo.countNotDeletedGroupByAlertId(ids)) {
+            commentCounts.put((Long) row[0], (Long) row[1]);
         }
 
-        List<Map<String, Object>> enriched = items.stream().map(a -> {
+        return items.stream().map(a -> {
             Map<String, Object> m = new HashMap<>();
             m.put("id",               a.getId());
             m.put("clientId",         a.getClientId());
@@ -183,12 +201,54 @@ public class AlertEventController {
             m.put("openForSeconds",   openForSeconds(a));
             m.put("assignedTo",       a.getAssignedTo());
             m.put("assignedToName",   a.getAssignedTo() == null ? null : userNames.get(a.getAssignedTo()));
+            m.put("assignedToPhone",  a.getAssignedTo() == null ? null : userPhones.get(a.getAssignedTo()));
+            m.put("assignedToEmail",  a.getAssignedTo() == null ? null : userEmails.get(a.getAssignedTo()));
             m.put("assignedAt",       a.getAssignedAt());
             m.put("isRead",           readIds.contains(a.getId()));
             m.put("commentCount",     commentCounts.getOrDefault(a.getId(), 0L));
             return m;
         }).toList();
+    }
 
+    /**
+     * Single-alert fetch with the same enriched shape as a feed item. Used by
+     * FCM push deep-links ({@code alertId} data payload → open this URL →
+     * render detail) and anywhere the mobile wants a canonical read without
+     * walking the feed.
+     */
+    @GetMapping("/{id}")
+    @PreAuthorize("@perm.has('ALERT_VIEW_DETAIL')")
+    public Map<String, Object> getOne(@PathVariable Long id) {
+        var scopeView = scope.currentScope();
+        AlertEvent e = repo.findById(id)
+                .orElseThrow(() -> new com.botree.admin.exception.ResourceNotFoundException("AlertEvent", id));
+        if (!scopeView.getClientIds().contains(e.getClientId())) {
+            throw new com.botree.admin.exception.ScopeViolationException("alert out of scope");
+        }
+        return enrich(List.of(e), scopeView.getUserId()).get(0);
+    }
+
+    /**
+     * Cursor-paginated "Assigned to me" feed. Same shape as {@link #feed} —
+     * the mobile "My Work" screen uses this to show on-call queue without
+     * client-side filtering of the full feed.
+     */
+    @GetMapping("/mine")
+    @PreAuthorize("@perm.has('ALERT_VIEW_DETAIL')")
+    public Map<String, Object> mine(@RequestParam(required = false) Long before,
+                                     @RequestParam(required = false) String status,
+                                     @RequestParam(defaultValue = "20") int size) {
+        int capped = Math.max(1, Math.min(size, 100));
+        var s = scope.filterScope(scope.currentScope(), null, null);
+        if (s.getClientIds().isEmpty()) {
+            return Map.of("items", List.of(), "nextCursor", null, "hasMore", false);
+        }
+        List<AlertEvent> items = repo.findAssignedFeed(
+                s.getClientIds(),
+                s.getProjectIds().isEmpty() ? null : s.getProjectIds(),
+                s.getUserId(), before, status,
+                PageRequest.of(0, capped));
+        List<Map<String, Object>> enriched = enrich(items, s.getUserId());
         Long nextCursor = items.size() == capped ? items.get(items.size() - 1).getId() : null;
         Map<String, Object> out = new HashMap<>();
         out.put("items", enriched);

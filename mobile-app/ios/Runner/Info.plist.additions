@@ -1,0 +1,27 @@
+<!--
+    Snippet to merge into ios/Runner/Info.plist after `flutter create .` scaffolds
+    the real file. Push notifications + background fetch + App Transport Security
+    exception for local dev against http://localhost admin.
+-->
+<key>UIBackgroundModes</key>
+<array>
+    <string>fetch</string>
+    <string>remote-notification</string>
+</array>
+
+<key>NSAppTransportSecurity</key>
+<dict>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+    <key>NSExceptionDomains</key>
+    <dict>
+        <key>localhost</key>
+        <dict>
+            <key>NSExceptionAllowsInsecureHTTPLoads</key>
+            <true/>
+        </dict>
+    </dict>
+</dict>
+
+<key>FirebaseAppDelegateProxyEnabled</key>
+<false/>

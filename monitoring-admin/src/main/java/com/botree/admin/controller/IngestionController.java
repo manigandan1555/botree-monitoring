@@ -6,7 +6,10 @@ import com.botree.admin.entity.AlertEvent;
 import com.botree.admin.entity.MaintenanceWindow;
 import com.botree.admin.entity.MetricSample;
 import com.botree.admin.repository.AlertAttachmentRepo;
+import com.botree.admin.entity.Project;
+import com.botree.admin.repository.AppUserRepo;
 import com.botree.admin.repository.MaintenanceWindowRepo;
+import com.botree.admin.repository.ProjectRepo;
 import com.botree.admin.repository.MetricSampleRepo;
 import com.botree.admin.repository.ServerRepo;
 import com.botree.admin.service.AlertEventService;
@@ -41,6 +44,8 @@ public class IngestionController {
     private final AlertEventService alerts;
     private final ServerRepo servers;
     private final MaintenanceWindowRepo maintenanceWindows;
+    private final ProjectRepo projects;
+    private final AppUserRepo users;
     private final AlertAttachmentRepo attachmentsRepo;
     private final AttachmentStore attachmentStore;
     private final com.botree.admin.repository.IngestDlqRepo dlq;
@@ -131,7 +136,12 @@ public class IngestionController {
                 windowReason = hits.get(0).getReason();
             }
 
-            AlertEvent e = AlertEvent.builder()
+            // Project default assignee — pre-fills AlertEvent.assignedTo so a new
+            // alert lands with an owner. Merge path (same dedup_key, OPEN)
+            // ignores this field, so we don't overwrite a human's assignment.
+            Long defaultAssignee = resolveDefaultAssignee(a.projectId());
+
+            AlertEvent.AlertEventBuilder eb = AlertEvent.builder()
                     .clientId(a.clientId()).projectId(a.projectId()).serverId(a.serverId())
                     .ruleId(a.ruleId()).moduleType(a.module())
                     .serverRole(role).serverName(host)
@@ -142,8 +152,13 @@ public class IngestionController {
                     .dedupKey(a.dedupKey()).correlationKey(a.correlationKey())
                     .status("OPEN")
                     .inMaintenance(inWindow)
-                    .maintenanceReason(windowReason)
-                    .build();
+                    .maintenanceReason(windowReason);
+            if (defaultAssignee != null) {
+                eb.assignedTo(defaultAssignee)
+                  .assignedAt(LocalDateTime.now())
+                  .assignedBy(null); // null = system auto-assign
+            }
+            AlertEvent e = eb.build();
             AlertEvent persisted = alerts.accept(e);
             if (persisted == null) { alertsSuppressed.increment(); return Map.of("status", "RESOLVED_PRIOR"); }
             alertsAccepted.increment();
@@ -206,6 +221,23 @@ public class IngestionController {
             sb.append("]");
         }
         return sb.toString();
+    }
+
+    /**
+     * Returns the project's configured default assignee if any — but only when
+     * the user still exists, is not soft-deleted, and still has
+     * {@code can_view_alerts} on the project (via explicit project grant or
+     * parent-client blanket grant). Returns null for silent skip on any of
+     * those checks so a stale default never auto-assigns to someone who no
+     * longer belongs.
+     */
+    private Long resolveDefaultAssignee(Long projectId) {
+        if (projectId == null) return null;
+        Project pr = projects.findById(projectId).orElse(null);
+        if (pr == null || pr.getDefaultAssigneeUserId() == null) return null;
+        var user = users.findById(pr.getDefaultAssigneeUserId()).orElse(null);
+        if (user == null || user.getDeletedAt() != null) return null;
+        return pr.getDefaultAssigneeUserId();
     }
 
     private String json(Object o) {

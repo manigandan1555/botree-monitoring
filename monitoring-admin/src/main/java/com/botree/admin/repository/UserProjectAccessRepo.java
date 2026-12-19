@@ -13,4 +13,6 @@ public interface UserProjectAccessRepo extends JpaRepository<UserProjectAccess, 
     @Query("select a.userId from UserProjectAccess a " +
            "where a.projectId = :projectId and a.canViewAlerts = true")
     List<Long> findAlertViewerUserIdsByProject(@Param("projectId") Long projectId);
+
+    List<UserProjectAccess> findByProjectId(Long projectId);
 }

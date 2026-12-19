@@ -5,7 +5,9 @@ import io.github.bucket4j.Bucket;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import com.botree.admin.exception.ApiErrorWriter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -31,7 +33,12 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     @Value("${security.login.path:/api/v1/auth/login}") private String loginPath;
     @Value("${security.login.bucket-idle-minutes:30}") private int idleMinutes;
 
+    private final ApiErrorWriter errorWriter;
     private final Map<String, Entry> buckets = new ConcurrentHashMap<>();
+
+    public LoginRateLimitFilter(final ApiErrorWriter errorWriterIn) {
+        this.errorWriter = errorWriterIn;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
@@ -43,7 +50,9 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         e.touched = Instant.now();
 
         if (e.bucket.tryConsume(1)) chain.doFilter(req, res);
-        else res.sendError(429, "login rate limit exceeded");
+        else errorWriter.write(req, res, HttpStatus.TOO_MANY_REQUESTS,
+                "Too many login attempts. Please wait a minute and try again.",
+                "LoginRateLimit");
     }
 
     @Scheduled(fixedDelay = 10 * 60 * 1000L)

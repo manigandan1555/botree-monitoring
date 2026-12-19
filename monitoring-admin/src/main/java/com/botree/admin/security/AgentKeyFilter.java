@@ -1,6 +1,7 @@
 package com.botree.admin.security;
 
 import com.botree.admin.config.SecurityProperties;
+import com.botree.admin.exception.ApiErrorWriter;
 import com.botree.admin.repository.ServerRepo;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +12,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.http.HttpStatus;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -29,6 +31,7 @@ public class AgentKeyFilter extends OncePerRequestFilter {
     private final SecurityProperties props;
     private final ServerRepo servers;
     private final PasswordEncoder encoder;
+    private final ApiErrorWriter errorWriter;
     private final AntPathMatcher matcher = new AntPathMatcher();
 
     @Override
@@ -49,7 +52,12 @@ public class AgentKeyFilter extends OncePerRequestFilter {
         if (!ok && props.getAgentKey() != null && !props.getAgentKey().isBlank()) {
             ok = props.getAgentKey().equals(key);
         }
-        if (!ok) { res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "invalid agent credentials"); return; }
+        if (!ok) {
+            errorWriter.write(req, res, HttpStatus.UNAUTHORIZED,
+                    "Invalid agent credentials. Check X-Agent-Id and X-Agent-Key headers.",
+                    "InvalidAgentCredentials");
+            return;
+        }
 
         var auth = new UsernamePasswordAuthenticationToken(
                 agentId == null ? "agent" : agentId, null,

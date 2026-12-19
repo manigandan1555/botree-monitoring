@@ -13,4 +13,6 @@ public interface UserClientAccessRepo extends JpaRepository<UserClientAccess, Us
     @Query("select a.userId from UserClientAccess a " +
            "where a.clientId = :clientId and a.canViewAlerts = true")
     List<Long> findAlertViewerUserIdsByClient(@Param("clientId") Long clientId);
+
+    List<UserClientAccess> findByClientId(Long clientId);
 }

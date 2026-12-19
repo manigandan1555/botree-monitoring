@@ -14,5 +14,7 @@ public class Project extends AuditableEntity {
     @Column(nullable = false) private String name;
     private String status;
     @Column(name = "logo_url", length = 512) private String logoUrl;
+    /** User auto-assigned to new alerts in this project. Null = no default. */
+    @Column(name = "default_assignee_user_id") private Long defaultAssigneeUserId;
     @Column(name = "deleted_at") private LocalDateTime deletedAt;
 }

@@ -26,6 +26,59 @@ public interface AlertEventRepo extends JpaRepository<AlertEvent, Long> {
     List<AlertEvent> findRecentForScope(@Param("clientIds") List<Long> clientIds,
                                          @Param("projectIds") List<Long> projectIds);
 
+    /**
+     * "Assigned to me" cursor-paginated feed — same filters as {@link #findFeed}
+     * plus a hard {@code assigned_to = :userId} filter. Fed by the mobile
+     * "My Work" screen.
+     */
+    @Query("""
+       select a from AlertEvent a
+       where a.clientId in :clientIds
+         and (:projectIds is null or a.projectId in :projectIds)
+         and (:beforeId   is null or a.id < :beforeId)
+         and (:status     is null or a.status     = :status)
+         and a.assignedTo = :userId
+         and a.deletedAt is null
+       order by a.id desc
+    """)
+    List<AlertEvent> findAssignedFeed(@Param("clientIds") List<Long> clientIds,
+                                       @Param("projectIds") List<Long> projectIds,
+                                       @Param("userId") Long userId,
+                                       @Param("beforeId") Long beforeId,
+                                       @Param("status") String status,
+                                       Pageable pageable);
+
+    /**
+     * One row per project: {@code [projectId, openCount, criticalOpenCount]}.
+     * Deleted alerts and non-OPEN rows are excluded. Used by the mobile Manage
+     * tab + scope-switcher to render "22 OPEN" chips without N dashboard calls.
+     */
+    @Query("""
+       select a.projectId,
+              count(a),
+              sum(case when a.alertType = 'CRITICAL' then 1 else 0 end)
+       from AlertEvent a
+       where a.clientId in :clientIds
+         and a.projectId is not null
+         and a.status = 'OPEN'
+         and a.deletedAt is null
+       group by a.projectId
+    """)
+    List<Object[]> countOpenPerProject(@Param("clientIds") List<Long> clientIds);
+
+    /** Same, grouped by client — for the top-level client list. */
+    @Query("""
+       select a.clientId,
+              count(a),
+              sum(case when a.alertType = 'CRITICAL' then 1 else 0 end)
+       from AlertEvent a
+       where a.clientId in :clientIds
+         and a.status = 'OPEN'
+         and a.deletedAt is null
+       group by a.clientId
+    """)
+    List<Object[]> countOpenPerClient(@Param("clientIds") List<Long> clientIds);
+
     List<AlertEvent> findByStatus(String status);
     List<AlertEvent> findByStatusAndDedupKey(String status, String dedupKey);
     List<AlertEvent> findByStatusAndCorrelationKey(String status, String correlationKey);

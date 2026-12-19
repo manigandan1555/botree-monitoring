@@ -85,6 +85,7 @@ public class EscalationScheduler {
     }
 
     private void notifyAllAtLevel(AlertEvent e, List<EscalationMember> levelMembers) {
+        if (levelMembers == null || levelMembers.isEmpty()) return;
         // Expand user groups to individual users; de-dup; drop quiet-hour ones.
         Set<Long> userTargets = new HashSet<>();
         List<String> emailTargets = new ArrayList<>();
@@ -108,7 +109,7 @@ public class EscalationScheduler {
         for (Long uid : userTargets) {
             fcm.dispatchForUser(uid, e.getTitle(), e.getMessage(),
                     Map.of("alertId", String.valueOf(e.getId()),
-                           "type", e.getAlertType(),
+                           "type", e.getAlertType() == null ? "" : e.getAlertType(),
                            "level", String.valueOf(level)));
             recordDelivery(e.getId(), "FCM", "user:" + uid, level, "SENT");
         }

@@ -140,11 +140,14 @@ public class MeController {
         out.put("screenAccess",     screens.findByUserId(uid));
         out.put("subscriptions",    subscriptions.findByUserId(uid));
         out.put("snoozes",          snoozes.findByUserId(uid));
-        out.put("activeDevices",    devices.findByUserIdAndActiveTrue(uid).stream().map(d -> Map.of(
-                "platform",  d.getPlatform(),
-                "lastSeen",  d.getLastSeen(),
-                "tokenTail", d.getDeviceToken() == null ? "" :
-                        d.getDeviceToken().substring(Math.max(0, d.getDeviceToken().length() - 8)))).toList());
+        out.put("activeDevices",    devices.findByUserIdAndActiveTrue(uid).stream().map(d -> {
+                String tok = d.getDeviceToken();
+                Map<String, Object> dm = new HashMap<>();
+                dm.put("platform",  d.getPlatform());
+                dm.put("lastSeen",  d.getLastSeen());
+                dm.put("tokenTail", tok == null ? "" : tok.substring(Math.max(0, tok.length() - 8)));
+                return dm;
+        }).toList());
         return out;
     }
 
@@ -195,13 +198,14 @@ public class MeController {
     public List<Map<String, Object>> myDevices() {
         Long uid = scope.currentScope().getUserId();
         return devices.findByUserIdAndActiveTrue(uid).stream().map(d -> {
-            String tail = d.getDeviceToken() == null ? ""
-                    : d.getDeviceToken().substring(Math.max(0, d.getDeviceToken().length() - 8));
-            return Map.<String, Object>of(
-                    "id",        d.getId(),
-                    "platform",  d.getPlatform(),
-                    "lastSeen",  d.getLastSeen(),
-                    "tokenTail", tail);
+            String tok = d.getDeviceToken();
+            String tail = tok == null ? "" : tok.substring(Math.max(0, tok.length() - 8));
+            Map<String, Object> dm = new HashMap<>();
+            dm.put("id",        d.getId());
+            dm.put("platform",  d.getPlatform());
+            dm.put("lastSeen",  d.getLastSeen());
+            dm.put("tokenTail", tail);
+            return dm;
         }).toList();
     }
 }

@@ -53,16 +53,36 @@ class SettingsScreen extends ConsumerWidget {
           onTap: () => context.push('/snoozes')),
       ListTile(leading: const Icon(Icons.devices_rounded), title: const Text('Push devices'),
           onTap: () => context.push('/devices')),
+      ListTile(leading: const Icon(Icons.lock_reset_rounded), title: const Text('Change password'),
+          onTap: () => context.push('/change-password')),
       ListTile(leading: const Icon(Icons.logout_rounded), title: const Text('Sign out'),
-        onTap: () async {
-          final fcm = await TokenStorage.instance.fcmToken();
-          final auth = await ref.read(authServiceProvider.future);
-          await auth.logout(fcmToken: fcm);
-          ref.read(sessionProvider.notifier).clear();
-          if (context.mounted) context.go('/login');
-        },
+        onTap: () => _confirmAndSignOut(context, ref),
       ),
     ]);
+  }
+
+  Future<void> _confirmAndSignOut(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('You will need to sign in again to view alerts.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dctx, true),  child: const Text('Sign out')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final fcm = await TokenStorage.instance.fcmToken();
+      final auth = await ref.read(authServiceProvider.future);
+      await auth.logout(fcmToken: fcm);
+    } catch (_) {
+      // logout already swallows network errors; this catches provider init.
+    }
+    ref.read(sessionProvider.notifier).clear();
+    if (context.mounted) context.go('/login');
   }
 
   String _modeLabel(ThemeMode m) => switch (m) {

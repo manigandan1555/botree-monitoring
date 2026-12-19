@@ -18,13 +18,15 @@ public class TeamsChannel implements NotificationChannel {
 
     @Override
     public String send(AlertEvent event, AgentContext.ChannelConfig cfg) {
-        String webhook = (String) cfg.getConfig().get("webhookUrl");
+        Map<String, Object> config = cfg.getConfig();
+        String webhook = config == null ? null : (String) config.get("webhookUrl");
         if (webhook == null) throw new IllegalStateException("teams webhookUrl missing");
 
+        String typeName = event.getType() == null ? "INFO" : event.getType().name();
         Map<String, Object> card = Map.of(
                 "@type", "MessageCard",
-                "themeColor", color(event.getType().name()),
-                "title", event.getTitle(),
+                "themeColor", color(typeName),
+                "title", event.getTitle() == null ? "" : event.getTitle(),
                 "text", event.getMessage() == null ? "" : event.getMessage()
         );
         HttpHeaders h = new HttpHeaders();

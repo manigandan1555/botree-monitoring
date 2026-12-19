@@ -8,9 +8,9 @@ class ClientDto {
   final String? logoUrl;
   final bool deleted;
   factory ClientDto.fromJson(Map<String, dynamic> j) => ClientDto(
-    id:   (j['id'] as num).toInt(),
-    code: j['code'] as String,
-    name: j['name'] as String,
+    id:   (j['id'] as num?)?.toInt() ?? 0,
+    code: (j['code'] as String?) ?? '',
+    name: (j['name'] as String?) ?? '',
     logoUrl: j['logoUrl']?.toString(),
     deleted: j['deletedAt'] != null,
   );
@@ -24,10 +24,10 @@ class ProjectDto {
   final String name;
   final String? logoUrl;
   factory ProjectDto.fromJson(Map<String, dynamic> j) => ProjectDto(
-    id:       (j['id']       as num).toInt(),
-    clientId: (j['clientId'] as num).toInt(),
-    code:     j['code'] as String,
-    name:     j['name'] as String,
+    id:       (j['id']       as num?)?.toInt() ?? 0,
+    clientId: (j['clientId'] as num?)?.toInt() ?? 0,
+    code:     (j['code'] as String?) ?? '',
+    name:     (j['name'] as String?) ?? '',
     logoUrl:  j['logoUrl']?.toString(),
   );
 }
@@ -39,7 +39,7 @@ class ServerDto {
   final String? serverRole;
   final String? status;
   factory ServerDto.fromJson(Map<String, dynamic> j) => ServerDto(
-    id:       (j['id'] as num).toInt(),
+    id:       (j['id'] as num?)?.toInt() ?? 0,
     hostname: j['hostname'] as String? ?? '',
     serverRole: j['serverRole']?.toString(),
     status:     j['status']?.toString(),
@@ -54,7 +54,7 @@ class UserDto {
   final String? email;
   final String? phone;
   factory UserDto.fromJson(Map<String, dynamic> j) => UserDto(
-    id:       (j['id'] as num).toInt(),
+    id:       (j['id'] as num?)?.toInt() ?? 0,
     username: j['username'] as String? ?? '',
     fullName: j['fullName']?.toString(),
     email:    j['email']?.toString(),

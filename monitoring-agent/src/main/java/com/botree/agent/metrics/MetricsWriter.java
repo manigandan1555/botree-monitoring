@@ -63,7 +63,7 @@ public class MetricsWriter {
                 .addValue("r", e.getRuleId())
                 .addValue("m", e.getModule() == null ? null : e.getModule().name())
                 .addValue("cat", e.getCategory())
-                .addValue("t", e.getType().name())
+                .addValue("t", e.getType() == null ? null : e.getType().name())
                 .addValue("title", e.getTitle())
                 .addValue("msg", e.getMessage())
                 .addValue("payload", json(e.getPayload())));

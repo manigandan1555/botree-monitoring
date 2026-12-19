@@ -164,7 +164,9 @@ public class AlertEventController {
 
         Map<Long, Long> commentCounts = new HashMap<>();
         for (Object[] row : commentRepo.countNotDeletedGroupByAlertId(ids)) {
-            commentCounts.put((Long) row[0], (Long) row[1]);
+            if (row == null || row.length < 2 || row[0] == null) continue;
+            commentCounts.put(((Number) row[0]).longValue(),
+                    row[1] == null ? 0L : ((Number) row[1]).longValue());
         }
 
         return items.stream().map(a -> {
@@ -225,7 +227,8 @@ public class AlertEventController {
         if (!scopeView.getClientIds().contains(e.getClientId())) {
             throw new com.botree.admin.exception.ScopeViolationException("alert out of scope");
         }
-        return enrich(List.of(e), scopeView.getUserId()).get(0);
+        List<Map<String, Object>> enriched = enrich(List.of(e), scopeView.getUserId());
+        return enriched.isEmpty() ? Map.of() : enriched.get(0);
     }
 
     /**

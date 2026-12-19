@@ -61,7 +61,11 @@ public class AuditAspect {
     }
     private String clientIp(HttpServletRequest r) {
         String xf = r.getHeader("X-Forwarded-For");
-        return (xf != null && !xf.isBlank()) ? xf.split(",")[0].trim() : r.getRemoteAddr();
+        if (xf != null && !xf.isBlank()) {
+            String[] parts = xf.split(",");
+            if (parts.length > 0 && !parts[0].isBlank()) return parts[0].trim();
+        }
+        return r.getRemoteAddr();
     }
     private String json(Object o) {
         if (o == null) return null;

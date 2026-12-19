@@ -56,16 +56,18 @@ public class BootstrapController {
 
         if (!s.getClientIds().isEmpty()) {
             for (Object[] row : alerts.countOpenPerClient(s.getClientIds())) {
-                long open = ((Number) row[1]).longValue();
+                if (row == null || row.length < 3 || row[0] == null) continue;
+                long open = row[1] == null ? 0 : ((Number) row[1]).longValue();
                 long crit = row[2] == null ? 0 : ((Number) row[2]).longValue();
-                openPerClient.put((Long) row[0], new long[]{open, crit});
+                openPerClient.put(((Number) row[0]).longValue(), new long[]{open, crit});
                 totalOpen     += open;
                 totalCritical += crit;
             }
             for (Object[] row : alerts.countOpenPerProject(s.getClientIds())) {
-                long open = ((Number) row[1]).longValue();
+                if (row == null || row.length < 3 || row[0] == null) continue;
+                long open = row[1] == null ? 0 : ((Number) row[1]).longValue();
                 long crit = row[2] == null ? 0 : ((Number) row[2]).longValue();
-                openPerProject.put((Long) row[0], new long[]{open, crit});
+                openPerProject.put(((Number) row[0]).longValue(), new long[]{open, crit});
             }
         }
 

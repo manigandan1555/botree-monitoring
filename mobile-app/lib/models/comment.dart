@@ -5,8 +5,8 @@ class Reaction {
   final bool mine;
 
   factory Reaction.fromJson(Map<String, dynamic> j) => Reaction(
-    emoji: j['emoji'] as String,
-    count: (j['count'] as num).toInt(),
+    emoji: (j['emoji'] as String?) ?? '',
+    count: (j['count'] as num?)?.toInt() ?? 0,
     mine:  j['mine']  as bool? ?? false,
   );
 }
@@ -39,9 +39,9 @@ class Comment {
   final List<Reaction> reactions;
 
   factory Comment.fromJson(Map<String, dynamic> j) => Comment(
-    id:        (j['id']        as num).toInt(),
-    alertId:   (j['alertId']   as num).toInt(),
-    userId:    (j['userId']    as num).toInt(),
+    id:        (j['id']        as num?)?.toInt() ?? 0,
+    alertId:   (j['alertId']   as num?)?.toInt() ?? 0,
+    userId:    (j['userId']    as num?)?.toInt() ?? 0,
     userName:  j['userName']?.toString(),
     body:      j['body']?.toString(),
     deleted:   j['deleted']   as bool? ?? false,

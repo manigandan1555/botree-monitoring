@@ -88,7 +88,10 @@ public class AgentDaoRepository {
     }
     @Transactional public void updateWithParams(final String sql, final Map<String, Object> data) { dmsNamed.update(sql, data); }
     public void mysqlBatchUpdateList(final String sql, final List<Object[]> data) { dmsJdbc.batchUpdate(sql, data); }
-    public int getCount(String sql, Map<String, Object> conditions) { return dmsNamed.queryForObject(sql, conditions, Integer.class); }
+    public int getCount(String sql, Map<String, Object> conditions) {
+        Integer c = dmsNamed.queryForObject(sql, conditions, Integer.class);
+        return c == null ? 0 : c;
+    }
 
     // ---------- RNA (formerly "secondary") ----------
     public void executeSec(final String sql) { rnaJdbc.execute(sql); }
@@ -107,7 +110,10 @@ public class AgentDaoRepository {
     public <T> List<T> querySecondary(final String sql, final Map<String, Object> params, final Class<T> clazz) {
         return rnaNamed.query(sql, params, new BeanPropertyRowMapper<>(clazz));
     }
-    public int getSecCount(String sql, Map<String, Object> conditions) { return rnaNamed.queryForObject(sql, conditions, Integer.class); }
+    public int getSecCount(String sql, Map<String, Object> conditions) {
+        Integer c = rnaNamed.queryForObject(sql, conditions, Integer.class);
+        return c == null ? 0 : c;
+    }
     @SuppressWarnings("rawtypes")
     @Transactional public void bulkSecInsert(final String query, final List list) {
         SqlParameterSource[] batch = SqlParameterSourceUtils.createBatch(list.toArray());
@@ -130,7 +136,10 @@ public class AgentDaoRepository {
     public <T> List<T> querySFA(final String sql, final Map<String, Object> params, final Class<T> clazz) {
         return sfaNamed.query(sql, params, new BeanPropertyRowMapper<>(clazz));
     }
-    public int getSFACount(String sql, Map<String, Object> conditions) { return sfaNamed.queryForObject(sql, conditions, Integer.class); }
+    public int getSFACount(String sql, Map<String, Object> conditions) {
+        Integer c = sfaNamed.queryForObject(sql, conditions, Integer.class);
+        return c == null ? 0 : c;
+    }
     @SuppressWarnings("rawtypes")
     public void saveSFAOrUpdate(final String query, final List list) {
         SqlParameterSource[] batch = SqlParameterSourceUtils.createBatch(list.toArray());

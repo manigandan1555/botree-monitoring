@@ -9,6 +9,7 @@ import '../../features/feed/alerts_feed_screen.dart';
 import '../../features/manage/manage_screen.dart';
 import '../../features/metrics/project_metrics_screen.dart';
 import '../../features/my_work/my_work_screen.dart';
+import '../../features/settings/change_password_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/shell/home_shell.dart';
 import '../auth/auth_service.dart';
@@ -31,6 +32,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/alert/:id', builder: (_, s) => AlertDetailScreen(alertId: int.parse(s.pathParameters['id']!))),
       GoRoute(path: '/metrics',    builder: (_, __) => const ProjectMetricsScreen()),
+      GoRoute(path: '/change-password', builder: (_, __) => const ChangePasswordScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, __, shell) => HomeShell(navigationShell: shell),
         branches: [

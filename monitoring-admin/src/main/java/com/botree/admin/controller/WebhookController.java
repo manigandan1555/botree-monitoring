@@ -41,16 +41,16 @@ public class WebhookController {
         String body = readBody(req);
         if (!verify(body, sig, globalSecret)) return ResponseEntity.status(401).build();
 
-        Map<String, Object> payload = mapper.readValue(body, Map.class);
+        Map<String, Object> payload = mapper.readValue(body, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
         AlertEvent e = AlertEvent.builder()
                 .clientId(client.getId())
-                .category((String) payload.getOrDefault("category", "WEBHOOK"))
-                .alertType((String) payload.getOrDefault("type", "WARNING"))
-                .title((String) payload.getOrDefault("title", "Webhook event"))
-                .message((String) payload.getOrDefault("message", ""))
+                .category(asStr(payload.get("category"), "WEBHOOK"))
+                .alertType(asStr(payload.get("type"), "WARNING"))
+                .title(asStr(payload.get("title"), "Webhook event"))
+                .message(asStr(payload.get("message"), ""))
                 .payloadJson(body)
-                .dedupKey((String) payload.get("dedupKey"))
-                .correlationKey((String) payload.get("correlationKey"))
+                .dedupKey(asStr(payload.get("dedupKey"), null))
+                .correlationKey(asStr(payload.get("correlationKey"), null))
                 .status("OPEN").build();
         var persisted = alerts.accept(e);
         return ResponseEntity.ok(Map.of("status", persisted == null ? "RESOLVED_PRIOR" : "ACCEPTED"));
@@ -66,6 +66,10 @@ public class WebhookController {
         return java.security.MessageDigest.isEqual(
                 sb.toString().getBytes(StandardCharsets.UTF_8),
                 supplied == null ? new byte[0] : supplied.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String asStr(Object v, String def) {
+        return v == null ? def : v.toString();
     }
 
     private String readBody(HttpServletRequest req) throws Exception {

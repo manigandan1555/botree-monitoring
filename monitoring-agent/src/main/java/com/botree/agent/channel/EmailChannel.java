@@ -45,6 +45,7 @@ public class EmailChannel implements NotificationChannel {
     @SuppressWarnings("unchecked")
     public String send(AlertEvent event, AgentContext.ChannelConfig cfg) throws MessagingException {
         Map<String, Object> cj = cfg.getConfig();
+        if (cj == null) throw new IllegalStateException("email config missing");
         Map<String, Object> smtp = (Map<String, Object>) cj.get("smtp");
         if (smtp == null) throw new IllegalStateException("email config missing 'smtp' block");
 
@@ -91,7 +92,11 @@ public class EmailChannel implements NotificationChannel {
         Object v = m.get(k); return v == null ? def : v.toString();
     }
     private static int intVal(Map<String, Object> m, String k, int def) {
-        Object v = m.get(k); return v == null ? def : Integer.parseInt(v.toString());
+        Object v = m.get(k);
+        if (v == null) return def;
+        if (v instanceof Number n) return n.intValue();
+        try { return Integer.parseInt(v.toString().trim()); }
+        catch (NumberFormatException e) { return def; }
     }
     private static boolean bool(Map<String, Object> m, String k, boolean def) {
         Object v = m.get(k); return v == null ? def : Boolean.parseBoolean(v.toString());

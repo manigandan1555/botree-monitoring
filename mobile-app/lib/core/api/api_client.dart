@@ -92,11 +92,13 @@ class _AuthInterceptor extends QueuedInterceptorsWrapper {
         Endpoints.refresh,
         data: {'refreshToken': refresh},
       );
-      final data = resp.data!;
-      await _storage.saveTokens(
-        access:  data['accessToken'] as String,
-        refresh: data['refreshToken'] as String,
-      );
+      final data = resp.data;
+      final access  = data == null ? null : data['accessToken'] as String?;
+      final newRefresh = data == null ? null : data['refreshToken'] as String?;
+      if (access == null || newRefresh == null) {
+        throw Exception('refresh: missing tokens in response');
+      }
+      await _storage.saveTokens(access: access, refresh: newRefresh);
     } finally {
       _refreshInFlight = false;
     }

@@ -35,6 +35,7 @@ public class WhatsAppChannel implements NotificationChannel {
     @SuppressWarnings("unchecked")
     public String send(AlertEvent event, AgentContext.ChannelConfig cfg) {
         Map<String, Object> cj = cfg.getConfig();
+        if (cj == null) throw new IllegalStateException("whatsapp config missing");
         String sid  = str(cj, "accountSid");
         String tok  = str(cj, "authToken");
         String from = str(cj, "from");

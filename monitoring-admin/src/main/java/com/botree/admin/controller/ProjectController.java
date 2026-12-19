@@ -68,8 +68,9 @@ public class ProjectController {
                 .toList();
         Map<Long, long[]> perProject = new HashMap<>();
         for (Object[] row : alertRepo.countOpenPerProject(s.getClientIds())) {
-            Long pid  = (Long) row[0];
-            long open = ((Number) row[1]).longValue();
+            if (row == null || row.length < 3 || row[0] == null) continue;
+            Long pid  = ((Number) row[0]).longValue();
+            long open = row[1] == null ? 0 : ((Number) row[1]).longValue();
             long crit = row[2] == null ? 0 : ((Number) row[2]).longValue();
             perProject.put(pid, new long[]{open, crit});
         }

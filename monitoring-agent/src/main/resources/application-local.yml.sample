@@ -1,0 +1,53 @@
+# =====================================================================
+# Local dev overrides for monitoring-agent.
+# Copy this file to `application-local.yml` (gitignored) and tweak.
+# Activate with `--spring.profiles.active=agent,local`. The shared
+# IntelliJ run config in `.run/` already does this.
+# =====================================================================
+
+server:
+  port: 8082
+
+agent:
+  agent-id:     agent-local-01
+  client-code:  DEMO
+  project-code: DEMO_SFA
+  hostname:     localhost
+  environment:  DEV
+  server-role:  OTHER
+  module-type:  SFA
+  config-refresh-seconds: 60
+
+monitoring:
+  datasource:
+    # Full JDBC URL — `MON_DB_URL` env on the shared run config wins when set.
+    url:  ${MON_DB_URL:jdbc:mysql://localhost:3306/monitoring?useSSL=false&serverTimezone=UTC}
+    username: ${MON_DB_USER:monitor}
+    password: ${MON_DB_PASS:monitor}
+  tables:
+    prefix: bt_
+
+# Push to the locally-running admin so you can see alerts end-to-end.
+admin:
+  base-url:  http://localhost:8081
+  agent-key: local-dev-agent-key
+
+# Leave the per-module DBs blank locally — monitors no-op when the
+# DS bean is absent. Fill in only the ones you're actively debugging.
+sfa:
+  datasource: { url: "", username: "", password: "" }
+dms:
+  datasource: { url: "", username: "", password: "" }
+rna:
+  datasource: { url: "", username: "", password: "" }
+
+monitor:
+  db:
+    health:
+      interval-ms: 60000
+  ports:
+    enabled: false
+
+logging:
+  level:
+    com.botree.agent: DEBUG

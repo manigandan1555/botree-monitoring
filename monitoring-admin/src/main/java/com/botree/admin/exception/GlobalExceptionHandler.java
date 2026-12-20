@@ -307,18 +307,38 @@ public final class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateKey(final DuplicateKeyException ex, final HttpServletRequest req) {
-        LOG.error("Duplicate key [{}]: {}", req.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        String detail = ex.getMostSpecificCause().getMessage();
+        LOG.error("Duplicate key [{}]: {}", req.getRequestURI(), detail);
         return build(HttpStatus.CONFLICT,
-                "A record with the same unique key already exists.",
+                "Duplicate value: " + friendlyDbMessage(detail),
                 "DuplicateKeyException", req);
     }
 
+    /**
+     * NOT NULL / FK / UNIQUE etc. The root-cause message from MySQL is
+     * already user-safe enough for an internal tool ("Column 'environment'
+     * cannot be null", "Cannot add or update a child row ...", "Duplicate
+     * entry 'H001' for key 'bt_client.code'"). Surface it so the mobile
+     * form can show exactly which column tripped instead of a generic
+     * "integrity constraint" message that forces ops to check server logs.
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrity(final DataIntegrityViolationException ex, final HttpServletRequest req) {
-        LOG.error("Data integrity [{}]: {}", req.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        String detail = ex.getMostSpecificCause().getMessage();
+        LOG.error("Data integrity [{}]: {}", req.getRequestURI(), detail);
         return build(HttpStatus.CONFLICT,
-                "The operation violates a database integrity constraint (foreign key, NOT NULL, or unique).",
+                friendlyDbMessage(detail),
                 "DataIntegrityViolationException", req);
+    }
+
+    /** Trim stack-looking JDBC prefixes so the client sees just the useful part. */
+    private static String friendlyDbMessage(String raw) {
+        if (raw == null || raw.isBlank()) return "Database integrity constraint violated.";
+        // MySQL driver often prefixes things like "(conn=…) " — strip it.
+        String s = raw.replaceFirst("^\\([^)]*\\)\\s*", "").trim();
+        // Keep the first line only; MySQL sometimes appends SQLState dumps.
+        int nl = s.indexOf('\n');
+        return nl > 0 ? s.substring(0, nl).trim() : s;
     }
 
     @ExceptionHandler(OptimisticLockException.class)

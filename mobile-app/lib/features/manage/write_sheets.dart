@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../models/entities.dart';
 
@@ -42,7 +43,7 @@ class _FormSheetState extends State<_FormSheet> {
               onPressed: _busy ? null : () async {
                 setState(() { _busy = true; _error = null; });
                 try { await widget.onSave(); if (context.mounted) Navigator.pop(context, true); }
-                catch (e) { setState(() => _error = _friendly(e)); }
+                catch (e) { setState(() => _error = apiErrorMessage(e)); }
                 finally { if (mounted) setState(() => _busy = false); }
               },
               child: _busy
@@ -55,12 +56,6 @@ class _FormSheetState extends State<_FormSheet> {
     );
   }
 
-  String _friendly(Object e) {
-    final s = e.toString();
-    final m = RegExp(r'"message":"([^"]+)"').firstMatch(s);
-    if (m != null) return m.group(1)!;
-    return 'Save failed. Check inputs and try again.';
-  }
 }
 
 // ---------------------------------------------------------------------------

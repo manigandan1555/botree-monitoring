@@ -5,9 +5,12 @@ spring:
   application:
     name: monitoring-admin
   datasource:
-    url:  jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:monitoring}?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true
-    username: ${DB_USER:monitor}
-    password: ${DB_PASS:monitor}
+    # Full JDBC URL. Override via DB_URL env for any non-local deploy
+    # (RDS, cluster, custom port, extra params). The default is only used
+    # when DB_URL is unset and reproduces the old DB_HOST/DB_NAME layout.
+    url: ${DB_URL:jdbc:mysql://localhost:3307/bot_watch?useServerPrepStmts=false&rewriteBatchedStatements=true&zeroDateTimeBehavior=convertToNull&useSSL=false&requireSSL=false}
+    username: ${DB_USER:manigandansubramanian}
+    password: ${DB_PASS:M&S@niG^an$@025}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:

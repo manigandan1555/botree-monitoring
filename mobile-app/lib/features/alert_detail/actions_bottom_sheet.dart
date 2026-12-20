@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/auth_service.dart';
 import '../../models/alert.dart';
@@ -18,9 +19,7 @@ class ActionsBottomSheet extends ConsumerWidget {
       if (ctx.mounted) Navigator.pop(ctx);
       onChanged();
     } catch (e) {
-      if (ctx.mounted) {
-        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text('Action failed: $e')));
-      }
+      if (ctx.mounted) showApiError(ctx, e);
     }
   }
 

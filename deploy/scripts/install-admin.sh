@@ -19,13 +19,14 @@ fi
 
 APP_HOME=/opt/botree/monitoring-admin
 ENV_FILE=/etc/botree/monitoring-admin.env
+CONF_DIR=/etc/botree/monitoring-admin
 LOG_DIR=/var/log/botree/monitoring-admin
 DATA_DIR=/var/lib/botree/monitoring-admin
 SERVICE=monitoring-admin.service
 
 echo ">>> user + directories"
 id -u botree &>/dev/null || useradd --system --home-dir /nonexistent --shell /sbin/nologin botree
-install -d -o botree -g botree "$APP_HOME" "$LOG_DIR" "$DATA_DIR" /etc/botree
+install -d -o botree -g botree "$APP_HOME" "$LOG_DIR" "$DATA_DIR" /etc/botree "$CONF_DIR" "$CONF_DIR/i18n"
 
 echo ">>> jar"
 install -m 0644 -o botree -g botree "$JAR" "$APP_HOME/monitoring-admin.jar"
@@ -41,6 +42,17 @@ if [[ -d "$REPO/config/admin/queries" ]]; then
         cp -R "$REPO/config/admin/queries/overrides/." "$APP_HOME/config/queries/overrides/"
         chown -R botree:botree "$APP_HOME/config/queries/overrides"
     fi
+fi
+
+echo ">>> application yml + i18n (do not clobber if already customized)"
+for f in application.yml application-prod.yml; do
+    if [[ -f "$REPO/config/admin/$f" && ! -f "$CONF_DIR/$f" ]]; then
+        install -m 0644 -o root -g botree "$REPO/config/admin/$f" "$CONF_DIR/$f"
+    fi
+done
+if [[ -d "$REPO/config/admin/i18n" ]]; then
+    install -m 0644 -o root -g botree \
+        "$REPO/config/admin/i18n"/*.properties "$CONF_DIR/i18n/" 2>/dev/null || true
 fi
 
 echo ">>> env file"

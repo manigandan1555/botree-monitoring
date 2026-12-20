@@ -1,4 +1,4 @@
-# BotWatch (Flutter)
+# BoTree Alerta (Flutter)
 
 **Right alert. Right person. Right time.**  
 Ops / on-call companion for the `monitoring-admin` backend. Opens straight to the alert feed, receives alerts realtime (SSE + FCM with severity-aware sounds), supports the full alert lifecycle (ack / resolve / dismiss / assign / comment with emoji reactions / attachments), and includes a dashboard + per-project metrics view.
@@ -62,7 +62,7 @@ lib/
 
 ## App icon + branding
 
-- **App name:** BotWatch (`android:label` + `MaterialApp.title`).
+- **App name:** BoTree Alerta (`android:label` + `MaterialApp.title`).
 - **Slogan:** *Right alert. Right person. Right time.* — shown on the login screen.
 - **Logo on login:** pulled live from the Botree CDN
   (`https://csng.botreeunicharm.com/dashboard/assets/layout/images/botree_logo.png`)
@@ -90,11 +90,12 @@ lib/
 ## Build + run
 
 ```bash
-cd mobile
+cd mobile-app
 flutter pub get
 
 # Android
 flutter run
+flutter run -d chrome
 
 # iOS (first time)
 cd ios && pod install && cd ..

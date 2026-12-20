@@ -21,9 +21,15 @@ class ApiClient {
 
   Dio get dio => _dio;
 
+  /// Compile-time default base URL, settable via
+  /// `--dart-define=API_BASE_URL=http://host:port`. Falls back to the Android
+  /// emulator loopback so a plain `flutter run` works out of the box.
+  static const String defaultBaseUrl =
+      String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8081');
+
   static Future<ApiClient> create() async {
     final storage = TokenStorage.instance;
-    final baseUrl = await storage.baseUrl() ?? 'http://10.0.2.2:8081';
+    final baseUrl = await storage.baseUrl() ?? defaultBaseUrl;
     final dio = Dio(BaseOptions(
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 10),

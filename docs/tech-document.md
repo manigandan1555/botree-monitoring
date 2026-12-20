@@ -345,8 +345,10 @@ procedures) — safe to re-apply.
 
 ## 14. Config reference (admin)
 
-Location: `monitoring-admin/src/main/resources/application.yml`. Every value
-has an env-var override.
+Location: `config/admin/application.yml` (externalised — loaded via
+`spring.config.location` locally and
+`spring.config.additional-location=file:/etc/botree/monitoring-admin/` in
+prod). Every value has an env-var override.
 
 | Property | Env | Default |
 |---|---|---|
@@ -370,6 +372,7 @@ has an env-var override.
 | `admin.default-client-code` | `ADMIN_DEFAULT_CLIENT` | blank |
 | `fcm.credentials-path` | `FCM_CREDENTIALS_PATH` | classpath |
 | `webhook.secret` | `WEBHOOK_SECRET` | blank (webhooks rejected if unset) |
+| `app.i18n.basename` | `APP_I18N_BASENAME` | `classpath:i18n/messages` (prod points at `file:/etc/botree/monitoring-admin/i18n/messages`) |
 
 ## 15. Config reference (agent)
 

@@ -1,5 +1,5 @@
-name: botwatch
-description: BotWatch — Right alert. Right person. Right time. Ops / on-call companion for the monitoring-admin backend.
+name: botree_alerta
+description: BoTree Alerta — Right alert. Right person. Right time. Ops / on-call companion for the monitoring-admin backend.
 publish_to: 'none'
 version: 0.1.0+1
 

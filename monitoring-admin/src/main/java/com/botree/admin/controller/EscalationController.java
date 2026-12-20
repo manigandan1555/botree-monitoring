@@ -18,9 +18,16 @@ public class EscalationController {
     private final EscalationGroupRepo groups;
     private final EscalationMemberRepo members;
 
+    /**
+     * Blank clientId = "All clients" scope — return every group so ops can
+     * manage escalation config across clients from one list. Scoped callers
+     * (mobile "Haleon · Haleon-SFA" scope) pass clientId to filter.
+     */
     @GetMapping("/groups")
     @PreAuthorize("@perm.has('ESCALATION_VIEW')")
-    public List<EscalationGroup> groups(@RequestParam Long clientId) { return groups.findByClientId(clientId); }
+    public List<EscalationGroup> groups(@RequestParam(required = false) Long clientId) {
+        return clientId == null ? groups.findAll() : groups.findByClientId(clientId);
+    }
 
     @PostMapping("/groups")
     @PreAuthorize("@perm.has('ESCALATION_MANAGE')")

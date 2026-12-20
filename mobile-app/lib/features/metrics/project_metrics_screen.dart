@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/scope/scope_notifier.dart';
 
@@ -19,8 +20,6 @@ class _ProjectMetricsScreenState extends ConsumerState<ProjectMetricsScreen> {
 
   @override
   void initState() { super.initState(); _load(); }
-  @override
-  void didChangeDependencies() { super.didChangeDependencies(); ref.listen(scopeProvider, (_, __) => _load()); }
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -38,7 +37,10 @@ class _ProjectMetricsScreenState extends ConsumerState<ProjectMetricsScreen> {
         _samples = (r.data ?? []).map((e) => (e as Map).cast<String, dynamic>()).toList();
         _loading = false;
       });
-    } catch (_) { setState(() => _loading = false); }
+    } catch (e) {
+      setState(() => _loading = false);
+      if (mounted) showApiError(context, e);
+    }
   }
 
   int _sumByName(String name) =>
@@ -46,18 +48,29 @@ class _ProjectMetricsScreenState extends ConsumerState<ProjectMetricsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    ref.listen(scopeProvider, (_, __) => _load());
     final scope = ref.watch(scopeProvider);
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(padding: const EdgeInsets.all(12), children: [
-        _bigTile('Scope', scope.label),
-        _bigTile('Active users (this month)', '${_sumByName("usage.active_users")}'),
-        _bigTile('New users (this month)',    '${_sumByName("usage.new_users")}'),
-        _bigTile('Orders / jobs',             '${_sumByName("usage.orders")}'),
-        const SizedBox(height: 16),
-        Text('Raw samples: ${_samples.length}', style: Theme.of(context).textTheme.bodySmall),
-      ]),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(12),
+        children: [
+          if (_loading && _samples.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 80),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else ...[
+            _bigTile('Scope', scope.label),
+            _bigTile('Active users (this month)', '${_sumByName("usage.active_users")}'),
+            _bigTile('New users (this month)',    '${_sumByName("usage.new_users")}'),
+            _bigTile('Orders / jobs',             '${_sumByName("usage.orders")}'),
+            const SizedBox(height: 16),
+            Text('Raw samples: ${_samples.length}', style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ],
+      ),
     );
   }
 

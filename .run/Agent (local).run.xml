@@ -1,0 +1,32 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Agent (local)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="false">
+    <option name="ACTIVE_PROFILES" value="agent,local" />
+    <module name="monitoring-platform.monitoring-agent.main" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.botree.agent.AgentApplication" />
+    <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+    <option name="ALTERNATIVE_JRE_PATH" />
+    <option name="VM_PARAMETERS" value="-Dspring.profiles.active=agent,local" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/monitoring-agent" />
+    <envs>
+      <env name="AGENT_ID" value="agent-local-01" />
+      <env name="CLIENT_CODE" value="DEMO" />
+      <env name="PROJECT_CODE" value="DEMO_SFA" />
+      <env name="SERVER_ROLE" value="OTHER" />
+      <env name="MODULE_TYPE" value="SFA" />
+      <env name="MON_DB_URL" value="jdbc:mysql://localhost:3306/monitoring?useSSL=false&amp;serverTimezone=UTC" />
+      <env name="MON_DB_USER" value="monitor" />
+      <env name="MON_DB_PASS" value="monitor" />
+      <env name="ADMIN_BASE_URL" value="http://localhost:8081" />
+      <env name="ADMIN_AGENT_KEY" value="local-dev-agent-key" />
+    </envs>
+    <option name="UPDATE_ACTION_UPDATE_POLICY" value="UPDATE_CLASSES_AND_RESOURCES" />
+    <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="DO_NOTHING" />
+    <option name="ENABLE_LAUNCH_OPTIMIZATION" value="true" />
+    <option name="ENABLE_JMX_AGENT" value="true" />
+    <option name="HIDE_BANNER" value="false" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

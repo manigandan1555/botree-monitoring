@@ -1,5 +1,6 @@
 package com.botree.admin.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,10 +14,13 @@ import java.util.Locale;
 @Configuration
 public class I18nConfig {
 
+    @Value("${app.i18n.basename:classpath:i18n/messages}")
+    private String i18nBasename;
+
     @Bean
     public MessageSource messageSource() {
         var ms = new ReloadableResourceBundleMessageSource();
-        ms.setBasename("classpath:i18n/messages");
+        ms.setBasename(i18nBasename);
         ms.setDefaultEncoding("UTF-8");
         ms.setDefaultLocale(Locale.ENGLISH);
         return ms;

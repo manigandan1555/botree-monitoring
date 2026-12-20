@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/token_storage.dart';
 
@@ -15,9 +16,10 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _user = TextEditingController();
-  final _pass = TextEditingController();
-  final _baseUrl = TextEditingController();
+  // Dev-only prefill for quick local testing. Remove before shipping.
+  final _user = TextEditingController(text: 'admin');
+  final _pass = TextEditingController(text: 'ChangeMe!123');
+  final _baseUrl = TextEditingController(text: 'http://localhost:8081');
   bool _busy = false;
   String? _error;
 
@@ -37,7 +39,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final auth = await ref.read(authServiceProvider.future);
       final me = await auth.login(_user.text.trim(), _pass.text);
       ref.read(sessionProvider.notifier).setMe(me);
-      if (mounted) context.go('/home');
+      if (mounted) context.go('/home/feed');
     } catch (e) {
       setState(() => _error = _friendly(e));
     } finally {
@@ -46,10 +48,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   String _friendly(Object e) {
-    final s = e.toString();
-    if (s.contains('401')) return 'Invalid username or password.';
-    if (s.contains('Connection')) return 'Cannot reach the server. Check the base URL.';
-    return 'Login failed. Please try again.';
+    final msg = apiErrorMessage(e);
+    if (msg.contains('401')) return 'Invalid username or password.';
+    if (msg.toLowerCase().contains('network') || msg.contains('Connection')) {
+      return 'Cannot reach the server. Check the base URL.';
+    }
+    return msg;
   }
 
   @override
@@ -65,18 +69,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Botree logo. Falls back to an app-themed icon on offline
-                  // first-launch; replace with a bundled asset when ready:
-                  //   Image.asset('assets/images/botree_logo.png', height: 56)
-                  CachedNetworkImage(
-                    imageUrl: 'https://csng.botreeunicharm.com/dashboard/assets/layout/images/botree_logo.png',
-                    height: 56, fit: BoxFit.contain,
-                    placeholder: (_, __) => const SizedBox(height: 56),
-                    errorWidget: (_, __, ___) =>
+                  Image.asset(
+                    'assets/images/botree_logo.png',
+                    height: 56,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) =>
                         Icon(Icons.shield_moon_rounded, size: 56, color: theme.colorScheme.primary),
                   ),
                   const SizedBox(height: 16),
-                  Text('BotWatch',
+                  Text('BoTree Alerta',
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,

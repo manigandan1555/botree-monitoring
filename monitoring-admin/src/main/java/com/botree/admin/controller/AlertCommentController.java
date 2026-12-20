@@ -165,7 +165,8 @@ public class AlertCommentController {
 
     /** All users with can_view_alerts access to the alert's client or project. */
     private Set<Long> resolveAlertViewers(AlertEvent a) {
-        if (a == null) return Set.of();
+        // Mutable so callers can strip the author via .remove() without crashing.
+        if (a == null) return new HashSet<>();
         Set<Long> out = new HashSet<>();
         if (a.getClientId()  != null) out.addAll(clientAccess().findAlertViewerUserIdsByClient(a.getClientId()));
         if (a.getProjectId() != null) out.addAll(projectAccess().findAlertViewerUserIdsByProject(a.getProjectId()));
@@ -177,7 +178,8 @@ public class AlertCommentController {
         Matcher m = MENTION.matcher(body);
         Set<String> handles = new HashSet<>();
         while (m.find()) handles.add(m.group(1));
-        if (handles.isEmpty()) return Set.of();
+        // Return a mutable set — callers (post()) mutate it to strip self-mentions.
+        if (handles.isEmpty()) return new HashSet<>();
         Set<Long> ids = new HashSet<>();
         for (String h : handles) {
             users.findByUsername(h).ifPresent(u -> {

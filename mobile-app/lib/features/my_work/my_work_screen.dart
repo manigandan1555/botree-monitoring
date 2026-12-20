@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../models/alert.dart';
 import '../feed/alert_card.dart';
@@ -60,7 +61,7 @@ class _MyWorkScreenState extends ConsumerState<MyWorkScreen> {
         _nextCursor = (j['nextCursor'] as num?)?.toInt();
         _hasMore = j['hasMore'] as bool? ?? false;
       });
-    } catch (_) {}
+    } catch (e) { if (mounted) showApiError(context, e); }
     finally { if (mounted) setState(() => _loading = false); }
   }
 

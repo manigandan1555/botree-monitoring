@@ -50,7 +50,7 @@ class HomeShell extends ConsumerWidget {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.notifications_rounded), label: 'Feed'),
           NavigationDestination(icon: Icon(Icons.dashboard_rounded),      label: 'Dashboard'),
-          NavigationDestination(icon: Icon(Icons.inbox_rounded),          label: 'My work'),
+          NavigationDestination(icon: Icon(Icons.show_chart_rounded),    label: 'Metrics'),
           NavigationDestination(icon: Icon(Icons.business_rounded),       label: 'Manage'),
           NavigationDestination(icon: Icon(Icons.settings_rounded),       label: 'Settings'),
         ],

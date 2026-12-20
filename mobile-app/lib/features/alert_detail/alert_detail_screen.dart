@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/theme/severity_colors.dart';
 import '../../models/alert.dart';
@@ -36,7 +37,12 @@ class _AlertDetailScreenState extends ConsumerState<AlertDetailScreen> {
       } else if (mounted) {
         setState(() => _loading = false);
       }
-    } catch (_) { if (mounted) setState(() => _loading = false); }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        showApiError(context, e);
+      }
+    }
 
     unawaited(_markDelivered());
   }

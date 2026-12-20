@@ -26,9 +26,24 @@ src/main/java/com/botree/admin/
 ```
 
 ```
-src/main/resources/
-└── application.yml              server port, datasource, JWT, agent-key, FCM, crypto, rate limits
+src/main/resources/              (empty — all config is externalised)
 ```
+
+Runtime config lives outside the module so ops can edit without a rebuild:
+
+```
+config/admin/
+├── application.yml              server port, datasource, JWT, agent-key, FCM, crypto, rate limits
+├── application-local.yml        per-dev overrides (DB_URL, SEED_ADMIN_PASS, …)
+├── i18n/
+│   ├── messages.properties
+│   └── messages_hi.properties
+└── queries/                     XML queries + per-company overrides
+```
+
+Spring is pointed at this folder via run-config VM args (local) or
+`JAVA_OPTS` (prod) — see `.run/Admin (local).run.xml` and
+`deploy/env/monitoring-admin.env.sample`.
 
 ---
 

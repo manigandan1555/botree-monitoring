@@ -65,12 +65,8 @@ class AlertCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          Icon(SeverityColors.iconForAlertType(alert.alertType),
-                              size: 18, color: severity),
+                          _chip('${_severityEmoji(alert.alertType)} ${alert.alertType ?? 'UNKNOWN'}', severity),
                           const SizedBox(width: 6),
-                          Text(alert.alertType ?? 'UNKNOWN',
-                              style: TextStyle(fontWeight: FontWeight.bold, color: severity)),
-                          const SizedBox(width: 8),
                           _chip(alert.status ?? 'OPEN', statusColor),
                           if (alert.inMaintenance) ...[
                             const SizedBox(width: 6),
@@ -168,6 +164,13 @@ class AlertCard extends StatelessWidget {
       ),
     );
   }
+
+  String _severityEmoji(String? type) => switch ((type ?? '').toUpperCase()) {
+    'CRITICAL' => '🔥',
+    'WARNING'  => '⚠️',
+    'INFO'     => 'ℹ️',
+    _          => '🔔',
+  };
 
   Widget _chip(String label, Color color) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

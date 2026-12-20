@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/realtime/sse_client.dart';
 import '../../core/scope/scope_notifier.dart';
@@ -68,7 +69,7 @@ class _AlertsFeedScreenState extends ConsumerState<AlertsFeedScreen> {
         _nextCursor = (j['nextCursor'] as num?)?.toInt();
         _hasMore = j['hasMore'] as bool? ?? false;
       });
-    } catch (_) { /* swallowed — UI stays with what it has */ }
+    } catch (e) { if (mounted) showApiError(context, e); }
     finally { if (mounted) setState(() => _loading = false); }
   }
 

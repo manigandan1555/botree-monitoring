@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_error.dart';
 import '../../core/auth/auth_service.dart';
 import '../../core/auth/token_storage.dart';
 
@@ -52,11 +53,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       context.go('/login');
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is StateError || e is ArgumentError
-            ? e.toString().replaceFirst(RegExp(r'^(Bad state|Invalid argument\(s\)): '), '')
-            : 'Password change failed')),
-      );
+      final msg = (e is StateError || e is ArgumentError)
+          ? e.toString().replaceFirst(RegExp(r'^(Bad state|Invalid argument\(s\)): '), '')
+          : apiErrorMessage(e);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

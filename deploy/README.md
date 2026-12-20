@@ -79,10 +79,20 @@ Layout on disk:
 ```
 /opt/botree/monitoring-admin/monitoring-admin.jar
 /etc/botree/monitoring-admin.env             (0640 root:botree)
+/etc/botree/monitoring-admin/application.yml           (externalised Spring config)
+/etc/botree/monitoring-admin/application-prod.yml      (profile override — optional)
+/etc/botree/monitoring-admin/i18n/messages*.properties (reloadable message bundles)
 /var/log/botree/monitoring-admin/stdout.log  (and stderr.log)
 /var/lib/botree/monitoring-admin/            (firebase-service-account.json goes here)
 /etc/systemd/system/monitoring-admin.service
 ```
+
+The env file points Spring at `/etc/botree/monitoring-admin/` via
+`JAVA_OPTS=... -Dspring.config.additional-location=file:/etc/botree/monitoring-admin/`
+and sets `APP_I18N_BASENAME=file:/etc/botree/monitoring-admin/i18n/messages`
+so ops can edit yml / translations and restart without a rebuild.
+`install-admin.sh` seeds those files on first install but will **not**
+overwrite them on upgrade.
 
 ## Install an agent instance (per client, per host)
 

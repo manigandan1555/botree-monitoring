@@ -38,7 +38,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/home/feed',      builder: (_, __) => const AlertsFeedScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/home/dashboard', builder: (_, __) => const DashboardScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/home/mine',      builder: (_, __) => const MyWorkScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/home/metrics',   builder: (_, __) => const ProjectMetricsScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/home/manage',    builder: (_, __) => const ManageScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/home/settings',  builder: (_, __) => const SettingsScreen())]),

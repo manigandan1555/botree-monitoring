@@ -38,7 +38,7 @@ public class AgentHealthWatcher {
     @Value("${agent-health.stale-minutes:5}")
     private long staleMinutes;
 
-    @Scheduled(cron = "${agent-health.cron:30 * * * * *}")
+//    @Scheduled(cron = "${agent-health.cron:30 * * * * *}")
     public void sweep() {
         LocalDateTime cutoff = LocalDateTime.now().minus(Duration.ofMinutes(staleMinutes));
 

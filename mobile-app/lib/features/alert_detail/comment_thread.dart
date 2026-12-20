@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../models/comment.dart';
 
@@ -58,7 +59,10 @@ class _CommentThreadState extends ConsumerState<CommentThread> {
       );
       final c = Comment.fromJson(r.data!);
       setState(() => _items.insert(0, c));
-    } catch (_) { _ctl.text = text; }
+    } catch (e) {
+      _ctl.text = text;
+      if (mounted) showApiError(context, e);
+    }
   }
 
   Future<void> _toggleReaction(Comment c, String emoji) async {

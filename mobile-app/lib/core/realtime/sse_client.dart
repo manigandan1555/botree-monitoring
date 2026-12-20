@@ -35,7 +35,7 @@ class SseClient {
         _backoffMs = 1000; // reset on clean completion
       } catch (_) {
         await Future.delayed(Duration(milliseconds: _backoffMs));
-        _backoffMs = (_backoffMs * 2).clamp(1000, 30_000);
+        _backoffMs = (_backoffMs * 2).clamp(1000, 30000);
       }
     }
   }

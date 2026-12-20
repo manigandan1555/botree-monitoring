@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/auth/auth_service.dart';
+import '../../core/scope/scope_notifier.dart';
 import '../../models/entities.dart';
 import 'write_sheets.dart';
 
@@ -133,38 +135,58 @@ class _EscalationsListState extends ConsumerState<_EscalationsList> {
   Future<void> _load() async {
     try {
       final api = await ref.read(apiClientProvider.future);
-      final r = await api.dio.get<List<dynamic>>('/api/v1/escalations/groups');
+      final scope = ref.read(scopeProvider);
+      final r = await api.dio.get<List<dynamic>>(
+        '/api/v1/escalations/groups',
+        queryParameters: {
+          if (scope.clientId != null) 'clientId': scope.clientId,
+        },
+      );
       setState(() {
         _groups = (r.data ?? []).map((e) => (e as Map).cast<String, dynamic>()).toList();
         _loading = false;
       });
-    } catch (_) { setState(() => _loading = false); }
+    } catch (e) {
+      setState(() => _loading = false);
+      if (mounted) showApiError(context, e);
+    }
   }
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_groups.isEmpty) return const Center(child: Text('No escalation groups configured.'));
-    return RefreshIndicator(onRefresh: _load, child: ListView.builder(
-      itemCount: _groups.length,
-      itemBuilder: (_, i) {
-        final g = _groups[i];
-        return ListTile(
-          leading: const Icon(Icons.escalator_warning_rounded),
-          title: Text(g['name']?.toString() ?? 'Group ${g['id']}'),
-          subtitle: Text('Client ${g['clientId']}'),
-          trailing: IconButton(
-            icon: const Icon(Icons.person_add_alt_rounded),
-            onPressed: () => showModalBottomSheet(
-              context: context, isScrollControlled: true,
-              builder: (_) => AddEscalationMemberSheet(
-                groupId: (g['id'] as num).toInt(),
-                groupName: g['name']?.toString() ?? 'Group ${g['id']}',
-              ),
-            ).then((saved) { if (saved == true) _load(); }),
-          ),
-        );
-      },
-    ));
+    ref.listen(scopeProvider, (_, __) => _load());
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: _loading && _groups.isEmpty
+          ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: const [
+              SizedBox(height: 120), Center(child: CircularProgressIndicator()),
+            ])
+          : _groups.isEmpty
+              ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: const [
+                  SizedBox(height: 120), Center(child: Text('No escalation groups configured.')),
+                ])
+              : ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: _groups.length,
+                  itemBuilder: (_, i) {
+                    final g = _groups[i];
+                    return ListTile(
+                      leading: const Icon(Icons.escalator_warning_rounded),
+                      title: Text(g['name']?.toString() ?? 'Group ${g['id']}'),
+                      subtitle: Text('Client ${g['clientId']}'),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.person_add_alt_rounded),
+                        onPressed: () => showModalBottomSheet(
+                          context: context, isScrollControlled: true,
+                          builder: (_) => AddEscalationMemberSheet(
+                            groupId: (g['id'] as num).toInt(),
+                            groupName: g['name']?.toString() ?? 'Group ${g['id']}',
+                          ),
+                        ).then((saved) { if (saved == true) _load(); }),
+                      ),
+                    );
+                  },
+                ),
+    );
   }
 }
 
@@ -195,16 +217,37 @@ class _SimpleListState<T> extends ConsumerState<_SimpleList<T>> {
         _items = (r.data ?? []).map((e) => widget.fromJson((e as Map).cast<String, dynamic>())).toList();
         _loading = false;
       });
-    } catch (_) { setState(() => _loading = false); }
+    } catch (e) {
+      setState(() => _loading = false);
+      if (mounted) showApiError(context, e);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_items.isEmpty) return const Center(child: Text('Nothing here yet.'));
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView.builder(itemCount: _items.length, itemBuilder: (_, i) => widget.builder(_items[i])),
+      child: _loading && _items.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: const [
+                SizedBox(height: 120),
+                Center(child: CircularProgressIndicator()),
+              ],
+            )
+          : _items.isEmpty
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: const [
+                    SizedBox(height: 120),
+                    Center(child: Text('Nothing here yet.')),
+                  ],
+                )
+              : ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: _items.length,
+                  itemBuilder: (_, i) => widget.builder(_items[i]),
+                ),
     );
   }
 }

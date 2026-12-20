@@ -22,6 +22,10 @@ public class CorsConfig {
         c.setAllowedHeaders(cors.getAllowedHeaders());
         c.setAllowCredentials(cors.isAllowCredentials());
         c.setMaxAge(cors.getMaxAge());
+        // Browsers need to read Content-Disposition for attachment downloads
+        // and Location for created-resource redirects; expose them explicitly
+        // since CORS exposes nothing beyond the safelist by default.
+        c.setExposedHeaders(java.util.List.of("Content-Disposition", "Location"));
         var src = new UrlBasedCorsConfigurationSource();
         src.registerCorsConfiguration("/**", c);
         return new CorsFilter(src);

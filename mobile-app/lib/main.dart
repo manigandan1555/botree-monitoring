@@ -46,7 +46,7 @@ class _AppState extends ConsumerState<_App> {
     final router = ref.watch(appRouterProvider);
     final theme  = ref.watch(themeControllerProvider);
     return MaterialApp.router(
-      title: 'BotWatch',
+      title: 'BoTree Alerta',
       debugShowCheckedModeBanner: false,
       theme:     AppTheme.light(theme.brand),
       darkTheme: AppTheme.dark(theme.brand),

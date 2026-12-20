@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/scope/scope_notifier.dart';
 import '../../models/entities.dart';
@@ -31,7 +32,10 @@ class _ScopeSwitcherSheetState extends ConsumerState<ScopeSwitcherSheet> {
       _byClient = (pRes.data ?? {}).map((k, v) => MapEntry(int.parse(k),
           (v as List).map((e) => ProjectDto.fromJson((e as Map).cast<String, dynamic>())).toList()));
       setState(() => _loading = false);
-    } catch (_) { setState(() => _loading = false); }
+    } catch (e) {
+      setState(() => _loading = false);
+      if (mounted) showApiError(context, e);
+    }
   }
 
   @override

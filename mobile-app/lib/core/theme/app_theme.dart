@@ -65,23 +65,36 @@ class AppTheme {
   static ThemeData light(AppBrand b) => _build(b, Brightness.light);
   static ThemeData dark (AppBrand b) => _build(b, Brightness.dark);
 
+  // Mockup palette (docs/mockups/index.html):
+  //   light: bg #eef0f5, surface (card) #ffffff
+  //   dark : bg #101218, surface (card) #1b1e26
+  // Scaffold uses the "bg" shade; cards use "surface" so they lift off the page.
+  static const Color _lightBg      = Color(0xFFEEF0F5);
+  static const Color _lightCard    = Color(0xFFFFFFFF);
+  static const Color _darkBg       = Color(0xFF101218);
+  static const Color _darkCard     = Color(0xFF1B1E26);
+
   static ThemeData _build(AppBrand b, Brightness br) {
     final scheme = ColorScheme.fromSeed(seedColor: b.seed, brightness: br);
+    final bg   = br == Brightness.light ? _lightBg   : _darkBg;
+    final card = br == Brightness.light ? _lightCard : _darkCard;
     return ThemeData(
       useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: scheme.surface,
+      colorScheme: scheme.copyWith(surface: bg, surfaceContainerHighest: card),
+      scaffoldBackgroundColor: bg,
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
+        backgroundColor: bg,
         foregroundColor: scheme.onSurface,
         elevation: 0,
         centerTitle: false,
+        surfaceTintColor: Colors.transparent,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 0,
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        color: scheme.surfaceContainerHighest,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        color: card,
+        shadowColor: Colors.black.withValues(alpha: 0.04),
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),

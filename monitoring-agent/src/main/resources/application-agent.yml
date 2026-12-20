@@ -40,7 +40,8 @@ agent:
 # ---------------------------------------------------------------------
 monitoring:
   datasource:
-    url:  jdbc:mysql://${MON_DB_HOST:localhost}:3306/monitoring?useSSL=false&serverTimezone=UTC
+    # Full JDBC URL. Override via MON_DB_URL for any non-local deploy.
+    url:  ${MON_DB_URL:jdbc:mysql://localhost:3306/monitoring?useSSL=false&serverTimezone=UTC}
     username: ${MON_DB_USER:monitor}
     password: ${MON_DB_PASS:monitor}
     driver-class-name: com.mysql.cj.jdbc.Driver

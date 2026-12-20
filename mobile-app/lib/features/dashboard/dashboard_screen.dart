@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 import '../../core/scope/scope_notifier.dart';
 import '../../core/theme/severity_colors.dart';
@@ -21,8 +22,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() { super.initState(); _load(); }
 
-  @override
-  void didChangeDependencies() { super.didChangeDependencies(); ref.listen(scopeProvider, (_, __) => _load()); }
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -34,31 +33,46 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         if (scope.projectId != null) 'projectId': scope.projectId,
       });
       setState(() { _d = Dashboard.fromJson(r.data!); _loading = false; });
-    } catch (_) { setState(() => _loading = false); }
+    } catch (e) {
+      setState(() => _loading = false);
+      if (mounted) showApiError(context, e);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    ref.listen(scopeProvider, (_, __) => _load());
     final d = _d;
-    if (d == null) return const Center(child: Text('No data'));
-
     return RefreshIndicator(
       onRefresh: _load,
+      // AlwaysScrollable so pull-to-refresh works on an empty/short page.
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(12),
         children: [
-          _TotalsGrid(totals: d.totals),
-          const SizedBox(height: 16),
-          _SeverityDonut(critical: d.totals.critical, warning: d.totals.warning, info: d.totals.info),
-          const SizedBox(height: 16),
-          _ModuleBars(byModule: d.byModule),
-          const SizedBox(height: 16),
-          _TimelineChart(points: d.timeline),
-          const SizedBox(height: 16),
-          _TimingCard(timing: d.timing),
-          const SizedBox(height: 16),
-          _TopCategoriesCard(categories: d.byCategory),
+          if (_loading && d == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 80),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (d == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 80),
+              child: Center(child: Text('Pull down to retry.')),
+            )
+          else ...[
+            _TotalsGrid(totals: d.totals),
+            const SizedBox(height: 16),
+            _SeverityDonut(critical: d.totals.critical, warning: d.totals.warning, info: d.totals.info),
+            const SizedBox(height: 16),
+            _ModuleBars(byModule: d.byModule),
+            const SizedBox(height: 16),
+            _TimelineChart(points: d.timeline),
+            const SizedBox(height: 16),
+            _TimingCard(timing: d.timing),
+            const SizedBox(height: 16),
+            _TopCategoriesCard(categories: d.byCategory),
+          ],
         ],
       ),
     );

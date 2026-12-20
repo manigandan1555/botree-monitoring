@@ -6,6 +6,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/endpoints.dart';
 
 /// Lists files attached to an alert (typically the log tail from a port-probe
@@ -32,15 +33,22 @@ class _AttachmentsSectionState extends ConsumerState<AttachmentsSection> {
         _items = (r.data ?? []).map((e) => (e as Map).cast<String, dynamic>()).toList();
         _loading = false;
       });
-    } catch (_) { setState(() => _loading = false); }
+    } catch (e) {
+      setState(() => _loading = false);
+      if (mounted) showApiError(context, e);
+    }
   }
 
   Future<void> _download(Map<String, dynamic> a) async {
-    final api = await ref.read(apiClientProvider.future);
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/${a['filename']}');
-    await api.dio.download(Endpoints.attachment(widget.alertId, (a['id'] as num).toInt()), file.path);
-    await OpenFilex.open(file.path);
+    try {
+      final api = await ref.read(apiClientProvider.future);
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/${a['filename']}');
+      await api.dio.download(Endpoints.attachment(widget.alertId, (a['id'] as num).toInt()), file.path);
+      await OpenFilex.open(file.path);
+    } catch (e) {
+      if (mounted) showApiError(context, e);
+    }
   }
 
   @override

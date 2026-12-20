@@ -1,0 +1,26 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Admin (local)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="local" />
+    <envs>
+      <env name="DB_HOST" value="jdbc:mysql://localhost:3307/bot_watch?useServerPrepStmts=false&amp;rewriteBatchedStatements=true&amp;zeroDateTimeBehavior=convertToNull&amp;useSSL=false&amp;requireSSL=false&amp;allowPublicKeyRetrieval=true" />
+      <env name="DB_NAME" value="bot_watch" />
+      <env name="DB_USER" value="manigandansubramanian" />
+      <env name="DB_PASS" value="M&amp;S@niG^an$@025" />
+      <env name="JWT_SECRET" value="b9db377c-fd1a-4dca-bee1-a42add6a49a5" />
+      <env name="APP_ATTACHMENT_DIR" value="$PROJECT_DIR$/config/attachments" />
+      <env name="SEED_ADMIN_USER" value="admin" />
+      <env name="SEED_ADMIN_PASS" value="Admin@123" />
+      <env name="AGENT_KEY" value="local-dev-agent-key" />
+      <env name="APP_I18N_BASENAME" value="file:$PROJECT_DIR$/config/admin/i18n/messages" />
+    </envs>
+    <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="DO_NOTHING" />
+    <module name="monitoring-platform.monitoring-admin.main" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.botree.admin.AdminApplication" />
+    <option name="UPDATE_ACTION_UPDATE_POLICY" value="UPDATE_CLASSES_AND_RESOURCES" />
+    <option name="VM_PARAMETERS" value="-Dspring.profiles.active=local -Dspring.config.location=file:$PROJECT_DIR$/config/admin/" />
+    <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$/monitoring-admin" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
